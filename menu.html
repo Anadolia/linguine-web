@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linguine • Menü</title>
+<style>
+body{background:#F6F2E9;color:#1E1D1B;font-family:sans-serif;margin:0;padding:16px 16px 90px}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #E5DEC9;padding-bottom:12px;margin-bottom:16px}
+h1{color:#6E1F1A;font-size:22px;margin:0}
+h2{font-size:17px;margin:20px 0 10px}
+.card{background:#FDFBF7;border:1px solid #E5DEC9;border-radius:12px;padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.card p{margin:4px 0;font-size:13px;color:#66615B}
+.price{color:#6E1F1A;font-weight:bold;font-size:15px}
+button{background:#6E1F1A;color:#F6F2E9;border:none;border-radius:8px;padding:8px 14px;font-weight:bold;cursor:pointer}
+.qty{display:flex;align-items:center;gap:8px}
+.bar{position:fixed;bottom:0;left:0;right:0;background:#F6F2E9;border-top:1px solid #E5DEC9;padding:12px 16px}
+.bar button{width:100%;padding:14px;font-size:15px;border-radius:12px}
+.bar button:disabled{opacity:.4}
+#modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);align-items:flex-end}
+#modal.open{display:flex}
+.sheet{background:#F6F2E9;width:100%;padding:20px;border-radius:20px 20px 0 0}
+input{width:100%;padding:10px;margin:8px 0;border:1px solid #E5DEC9;border-radius:8px;box-sizing:border-box}
+.wa{background:#1F7A4C;width:100%;padding:14px;font-size:16px;margin-top:8px}
+</style>
+</head>
+<body>
+<header><h1>Linguine</h1><small>#InPastaWeTrust</small></header>
+
+<h2>İmza Makarnalar</h2>
+<div class="card" data-n="Linguine Alfredo" data-p="210"><div><b>Linguine Alfredo</b><p>İpeksi krema, sotelenmiş mantar, karabiber ve yıllanmış parmesan.</p><span class="price">210 ₺</span></div><div class="c"></div></div>
+<div class="card" data-n="Linguine Pesto" data-p="195"><div><b>Linguine Pesto</b><p>Taze fesleğen, kavrulmuş dolmalık fıstık, sızma zeytinyağı ve parmesan.</p><span class="price">195 ₺</span></div><div class="c"></div></div>
+<div class="card" data-n="Linguine Bolognese" data-p="235"><div><b>Linguine Bolognese</b><p>Ağır ateşte pişmiş dana kıymalı domates sosu, aromatik sebzeler ve parmesan.</p><span class="price">235 ₺</span></div><div class="c"></div></div>
+<div class="card" data-n="Linguine Arrabbiata" data-p="175"><div><b>Linguine Arrabbiata</b><p>Sarımsak, acı kırmızı biber ve sızma zeytinyağı ile sıcak domates sosu.</p><span class="price">175 ₺</span></div><div class="c"></div></div>
+
+<h2>Ekstralar</h2>
+<div class="card" data-n="Izgara Tavuk Dilimleri" data-p="55"><div><b>Izgara Tavuk Dilimleri</b><p>Baharatlarla marine edilmiş sulu tavuk göğsü.</p><span class="price">55 ₺</span></div><div class="c"></div></div>
+<div class="card" data-n="Ekstra Yıllanmış Parmesan" data-p="30"><div><b>Ekstra Yıllanmış Parmesan</b><p>Taze rendelenmiş.</p><span class="price">30 ₺</span></div><div class="c"></div></div>
+
+<h2>Soğuk İçecekler</h2>
+<div class="card" data-n="Coca-Cola / Zero (330 ml)" data-p="50"><div><b>Coca-Cola / Zero (330 ml)</b><p>Soğuk kutu.</p><span class="price">50 ₺</span></div><div class="c"></div></div>
+<div class="card" data-n="Cam Şişe Su (330 ml)" data-p="25"><div><b>Cam Şişe Su (330 ml)</b><p>Soğuk.</p><span class="price">25 ₺</span></div><div class="c"></div></div>
+
+<div class="bar"><button id="openBtn" disabled>Sepetiniz Boş</button></div>
+
+<div id="modal">
+<div class="sheet">
+<h3>Sipariş Özeti</h3>
+<div id="list"></div>
+<input id="cust" placeholder="Adınız / Masa veya Gel-Al">
+<input id="note" placeholder="Sipariş Notu (Opsiyonel)">
+<button class="wa" id="sendBtn">WhatsApp ile Siparişi Gönder</button>
+<button style="background:#66615B;width:100%;margin-top:8px" onclick="document.getElementById('modal').classList.remove('open')">Kapat</button>
+</div>
+</div>
+
+<script>
+const cards=[...document.querySelectorAll('.card')],q=cards.map(()=>0);
+function draw(){
+  let tot=0,cnt=0;
+  cards.forEach((c,i)=>{
+    const box=c.querySelector('.c');
+    if(!q[i]) box.innerHTML=`<button onclick="add(${i},1)">Ekle</button>`;
+    else{cnt+=q[i];tot+=q[i]*c.dataset.p;box.innerHTML=`<div class="qty"><button onclick="add(${i},-1)">-</button><b>${q[i]}</b><button onclick="add(${i},1)">+</button></div>`;}
+  });
+  const b=document.getElementById('openBtn');
+  b.disabled=!cnt;
+  b.textContent=cnt?`Sepeti Gör (${cnt} Ürün) • ${tot} ₺`:'Sepetiniz Boş';
+}
+function add(i,d){q[i]=Math.max(0,q[i]+d);draw();}
+document.getElementById('openBtn').onclick=()=>{
+  document.getElementById('list').innerHTML=cards.map((c,i)=>q[i]?`<p>• ${q[i]}x ${c.dataset.n} (${q[i]*c.dataset.p} ₺)</p>`:'').join('');
+  document.getElementById('modal').classList.add('open');
+};
+document.getElementById('sendBtn').onclick=()=>{
+  let tot=0,lines=[];
+  cards.forEach((c,i)=>{if(q[i]){let s=q[i]*c.dataset.p;tot+=s;lines.push(`• ${q[i]}x ${c.dataset.n} (${s} ₺)`);}});
+  let m=`*LINGUINE • YENİ SİPARİŞ*\n\n${lines.join('\n')}\n\n*Toplam:* ${tot} ₺`;
+  if(cust.value)m+=`\n*Müşteri:* ${cust.value}`;
+  if(note.value)m+=`\n*Not:* ${note.value}`;
+  window.open(`https://wa.me/905542016055?text=${encodeURIComponent(m)}`,'_blank');
+};
+draw();
+</script>
+</body>
+</html>

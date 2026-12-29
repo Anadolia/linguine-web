@@ -407,26 +407,20 @@
           {
             id: "pesto",
             ad: "Linguine Pesto",
-            aciklama: "Taze fesleğen, kavrulmuş çam fıstığı, sızma zeytinyağı ve parmesan dokunuşu.",
-            fiyat: 200
+            aciklama: "Taze fesleğen, kavrulmuş dolmalık fıstık, sızma zeytinyağı ve parmesan.",
+            fiyat: 195
           },
           {
             id: "bolognese",
             ad: "Linguine Bolognese",
-            aciklama: "Ağır ateşte sebzelerle pişmiş dana kıymalı ragù sos ve rendelenmiş parmesan.",
-            fiyat: 230
-          },
-          {
-            id: "napolitan",
-            ad: "Linguine Napolitan",
-            aciklama: "Güneşte olgunlaşmış domates sosu, taze fesleğen yaprakları ve sızma zeytinyağı.",
-            fiyat: 175
+            aciklama: "Ağır ateşte pişmiş dana kıymalı domates sosu, aromatik sebzeler ve parmesan.",
+            fiyat: 235
           },
           {
             id: "arrabbiata",
             ad: "Linguine Arrabbiata",
-            aciklama: "Sarımsak, acı kırmızı biber ve zeytinyağı ile harmanlanmış dengeli acı domates sos.",
-            fiyat: 185
+            aciklama: "Sarımsak, acı kırmızı biber ve sızma zeytinyağı ile bağlanmış sıcak domates sosu.",
+            fiyat: 175
           }
         ]
       },
@@ -443,20 +437,8 @@
           {
             id: "eks-parmesan",
             ad: "Ekstra Yıllanmış Parmesan",
-            aciklama: "Taze rendelenmiş porsiyon parmesan.",
-            fiyat: 35
-          },
-          {
-            id: "eks-mantar",
-            ad: "Sote Kültür Mantarı",
-            aciklama: "Tereyağı ve kekikle sotelenmiş taze mantar.",
-            fiyat: 35
-          },
-          {
-            id: "eks-zeytin",
-            ad: "Siyah Zeytin & Kapari",
-            aciklama: "Dilimlenmiş siyah zeytin ve kapari çiçeği.",
-            fiyat: 25
+            aciklama: "Taze rendelenmiş.",
+            fiyat: 30
           }
         ]
       },
@@ -471,22 +453,10 @@
             fiyat: 50
           },
           {
-            id: "ic-icetea",
-            ad: "Soğuk Çay (Şeftali / Limon)",
-            aciklama: "Soğuk kutu (330 ml).",
-            fiyat: 50
-          },
-          {
-            id: "ic-soda",
-            ad: "Doğal Maden Suyu (200 ml)",
-            aciklama: "Cam şişe.",
-            fiyat: 30
-          },
-          {
             id: "ic-su",
-            ad: "Su (330 ml)",
-            aciklama: "Cam şişe.",
-            fiyat: 20
+            ad: "Cam Şişe Su (330 ml)",
+            aciklama: "Soğuk.",
+            fiyat: 25
           }
         ]
       }
@@ -498,159 +468,4 @@
     const sepet = {};
 
     function urunBul(id) {
-      for (const kat of MENU_VERILERI) {
-        const u = kat.urunler.find(item => item.id === id);
-        if (u) return u;
-      }
-      return null;
-    }
-
-    function menuyuCiz() {
-      const container = document.getElementById("menuContainer");
-      container.innerHTML = MENU_VERILERI.map(kat => `
-        <h2 class="section-title" id="${kat.kategoriId}">${kat.kategoriAdi}</h2>
-        <div class="menu-list">
-          ${kat.urunler.map(u => {
-            const adet = sepet[u.id] || 0;
-            return `
-              <div class="item-card">
-                <div class="item-info">
-                  <div class="item-name">${u.ad}</div>
-                  <div class="item-desc">${u.aciklama}</div>
-                  <div class="item-price">${u.fiyat} ₺</div>
-                </div>
-                <div class="qty-control">
-                  ${adet === 0
-                    ? `<button class="btn-add" onclick="adetDegistir('${u.id}', 1)">Ekle</button>`
-                    : `<div class="qty-box">
-                        <button class="qty-btn" onclick="adetDegistir('${u.id}', -1)">−</button>
-                        <span class="qty-val">${adet}</span>
-                        <button class="qty-btn" onclick="adetDegistir('${u.id}', 1)">+</button>
-                      </div>`
-                  }
-                </div>
-              </div>
-            `;
-          }).join("")}
-        </div>
-      `).join("");
-    }
-
-    function adetDegistir(id, fark) {
-      const yeni = (sepet[id] || 0) + fark;
-      if (yeni <= 0) {
-        delete sepet[id];
-      } else {
-        sepet[id] = yeni;
-      }
-      menuyuCiz();
-      sepetGuncelle();
-      if (document.getElementById("cartModal").classList.contains("open")) {
-        modalSepetCiz();
-      }
-    }
-
-    function sepetGuncelle() {
-      let toplamAdet = 0;
-      let toplamTutar = 0;
-
-      for (const [id, adet] of Object.entries(sepet)) {
-        const u = urunBul(id);
-        if (u) {
-          toplamAdet += adet;
-          toplamTutar += u.fiyat * adet;
-        }
-      }
-
-      const trigger = document.getElementById("cartTrigger");
-      const countEl = document.getElementById("cartCount");
-      const totalEl = document.getElementById("cartTotal");
-
-      if (toplamAdet === 0) {
-        trigger.disabled = true;
-        countEl.textContent = "Sepetiniz Boş";
-        totalEl.textContent = "0 ₺";
-        closeModal();
-      } else {
-        trigger.disabled = false;
-        countEl.textContent = `Sepeti Gör (${toplamAdet} Ürün)`;
-        totalEl.textContent = `${toplamTutar} ₺`;
-      }
-    }
-
-    function modalSepetCiz() {
-      const listEl = document.getElementById("cartItemsList");
-      let html = "";
-      for (const [id, adet] of Object.entries(sepet)) {
-        const u = urunBul(id);
-        if (u) {
-          html += `
-            <div class="cart-row">
-              <div>
-                <strong>${u.ad}</strong><br>
-                <small style="color:var(--muted)">${adet} x ${u.fiyat} ₺ = ${adet * u.fiyat} ₺</small>
-              </div>
-              <div class="qty-box">
-                <button class="qty-btn" onclick="adetDegistir('${u.id}', -1)">−</button>
-                <span class="qty-val">${adet}</span>
-                <button class="qty-btn" onclick="adetDegistir('${u.id}', 1)">+</button>
-              </div>
-            </div>
-          `;
-        }
-      }
-      listEl.innerHTML = html;
-    }
-
-    function openModal() {
-      modalSepetCiz();
-      document.getElementById("cartModal").classList.add("open");
-    }
-
-    function closeModal() {
-      document.getElementById("cartModal").classList.remove("open");
-    }
-
-    function scrollToCat(id, btn) {
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      const el = document.getElementById(id);
-      if (el) {
-        const y = el.getBoundingClientRect().top + window.scrollY - 105;
-        window.scrollTo({ top: y, behavior: "smooth" });
-      }
-    }
-
-    function sendWhatsAppOrder() {
-      const entries = Object.entries(sepet);
-      if (entries.length === 0) return;
-
-      let toplamTutar = 0;
-      let satirlar = [];
-
-      for (const [id, adet] of entries) {
-        const u = urunBul(id);
-        if (u) {
-          const araToplam = u.fiyat * adet;
-          toplamTutar += araToplam;
-          satirlar.push(`• ${adet}x ${u.ad} (${araToplam} ₺)`);
-        }
-      }
-
-      const musteri = document.getElementById("customerInfo").value.trim();
-      const not = document.getElementById("orderNote").value.trim();
-
-      let mesaj = `*LINGUINE • YENİ SİPARİŞ*\n\n`;
-      mesaj += satirlar.join("\n");
-      mesaj += `\n\n*Toplam Tutar:* ${toplamTutar} ₺`;
-      if (musteri) mesaj += `\n*Müşteri / Masa:* ${musteri}`;
-      if (not) mesaj += `\n*Not:* ${not}`;
-
-      const url = `https://wa.me/${WHATSAPP_NUMARA}?text=${encodeURIComponent(mesaj)}`;
-      window.open(url, "_blank");
-    }
-
-    menuyuCiz();
-  </script>
-</body>
-</html>
+      for (const

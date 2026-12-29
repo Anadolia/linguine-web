@@ -37,7 +37,7 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background-color: rgba(246, 242, 233, 0.94);
+      background-color: rgba(246, 242, 233, 0.96);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       padding: 1rem 1.25rem 0.75rem;
@@ -54,7 +54,7 @@
       font-size: 1.35rem;
       font-weight: 700;
       color: var(--bordo);
-      letter-spacing: -0.02em;
+      text-decoration: none;
     }
 
     .brand-tag {
@@ -86,8 +86,7 @@
       font-size: 0.85rem;
       font-weight: 600;
       white-space: nowrap;
-      cursor: pointer;
-      transition: all 0.15s ease;
+      text-decoration: none;
     }
 
     .tab-btn.active {
@@ -105,8 +104,9 @@
     .section-title {
       font-size: 1.1rem;
       font-weight: 700;
-      margin: 1.25rem 0 0.75rem;
+      margin: 1.5rem 0 0.75rem;
       color: var(--ink);
+      scroll-margin-top: 110px;
     }
 
     .section-title:first-child {
@@ -152,17 +152,11 @@
       color: var(--bordo);
     }
 
-    .qty-control {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
     .btn-add {
       background: var(--bordo);
       color: var(--bg);
       border: none;
-      padding: 0.5rem 0.95rem;
+      padding: 0.55rem 1rem;
       border-radius: 10px;
       font-size: 0.85rem;
       font-weight: 600;
@@ -174,17 +168,16 @@
       align-items: center;
       background: var(--bordo-light);
       border-radius: 10px;
-      overflow: hidden;
     }
 
     .qty-btn {
       background: transparent;
       border: none;
       color: var(--bordo);
-      font-size: 1.1rem;
+      font-size: 1.15rem;
       font-weight: 700;
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
       cursor: pointer;
     }
 
@@ -195,7 +188,6 @@
       text-align: center;
     }
 
-    /* Alt Sepet Çubuğu */
     .cart-bar {
       position: fixed;
       bottom: 0;
@@ -216,23 +208,20 @@
       color: var(--bg);
       border: none;
       border-radius: 14px;
-      padding: 0.9rem 1.25rem;
+      padding: 0.95rem 1.25rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-size: 0.95rem;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 6px 20px rgba(110, 31, 26, 0.22);
     }
 
     .cart-trigger:disabled {
       opacity: 0.45;
-      box-shadow: none;
       cursor: default;
     }
 
-    /* Sepet Detay Penceresi (Modal) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -278,7 +267,7 @@
       width: 32px;
       height: 32px;
       border-radius: 50%;
-      font-size: 1.1rem;
+      font-size: 1.2rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -342,130 +331,75 @@
 
   <header>
     <div class="brand-row">
-      <div class="brand-title">Linguine</div>
-      <div class="brand-tag">#InPastaWeTrust</div>
+      <a href="/" class="brand-title">Linguine</a>
+      <span class="brand-tag">#InPastaWeTrust</span>
     </div>
-    <nav class="tabs" id="categoryTabs">
-      <button class="tab-btn active" onclick="scrollToCat('makarnalar', this)">İmza Makarnalar</button>
-      <button class="tab-btn" onclick="scrollToCat('ekstralar', this)">Ekstralar</button>
-      <button class="tab-btn" onclick="scrollToCat('icecekler', this)">Soğuk İçecekler</button>
+    <nav class="tabs">
+      <a href="#makarnalar" class="tab-btn active">İmza Makarnalar</a>
+      <a href="#ekstralar" class="tab-btn">Ekstralar</a>
+      <a href="#icecekler" class="tab-btn">Soğuk İçecekler</a>
     </nav>
   </header>
 
-  <main id="menuContainer"></main>
-
-  <div class="cart-bar">
-    <button class="cart-trigger" id="cartTrigger" onclick="openModal()" disabled>
-      <span id="cartCount">Sepetiniz Boş</span>
-      <span id="cartTotal">0 ₺</span>
-    </button>
-  </div>
-
-  <!-- Sepet ve WhatsApp Onay Penceresi -->
-  <div class="modal-backdrop" id="cartModal" onclick="if(event.target===this) closeModal()">
-    <div class="modal-sheet">
-      <div class="modal-header">
-        <div class="modal-title">Sipariş Özeti</div>
-        <button class="close-btn" onclick="closeModal()">&times;</button>
+  <main>
+    <h2 class="section-title" id="makarnalar">İmza Makarnalar</h2>
+    <div class="menu-list">
+      <div class="item-card" data-id="alfredo" data-name="Linguine Alfredo" data-price="210">
+        <div class="item-info">
+          <div class="item-name">Linguine Alfredo</div>
+          <div class="item-desc">İpeksi krema, sotelenmiş kültür mantarı, taze çekilmiş karabiber ve yıllanmış parmesan.</div>
+          <div class="item-price">210 ₺</div>
+        </div>
+        <div class="ctrl"></div>
       </div>
 
-      <div class="cart-items" id="cartItemsList"></div>
-
-      <div class="form-group">
-        <label class="form-label">Adınız / Masa veya Teslimat Şekli</label>
-        <input type="text" id="customerInfo" class="form-input" placeholder="Örn: Ahmet - Gel Al veya Masa 4" />
+      <div class="item-card" data-id="pesto" data-name="Linguine Pesto" data-price="195">
+        <div class="item-info">
+          <div class="item-name">Linguine Pesto</div>
+          <div class="item-desc">Taze fesleğen, kavrulmuş dolmalık fıstık, sızma zeytinyağı ve parmesan.</div>
+          <div class="item-price">195 ₺</div>
+        </div>
+        <div class="ctrl"></div>
       </div>
 
-      <div class="form-group">
-        <label class="form-label">Sipariş Notu (Opsiyonel)</label>
-        <input type="text" id="orderNote" class="form-input" placeholder="Örn: Acısı az olsun, çatal-bıçak eklensin" />
+      <div class="item-card" data-id="bolognese" data-name="Linguine Bolognese" data-price="235">
+        <div class="item-info">
+          <div class="item-name">Linguine Bolognese</div>
+          <div class="item-desc">Ağır ateşte pişmiş dana kıymalı domates sosu, aromatik sebzeler ve parmesan.</div>
+          <div class="item-price">235 ₺</div>
+        </div>
+        <div class="ctrl"></div>
       </div>
 
-      <button class="whatsapp-submit" onclick="sendWhatsAppOrder()">
-        WhatsApp ile Siparişi Gönder
-      </button>
+      <div class="item-card" data-id="arrabbiata" data-name="Linguine Arrabbiata" data-price="175">
+        <div class="item-info">
+          <div class="item-name">Linguine Arrabbiata</div>
+          <div class="item-desc">Sarımsak, acı kırmızı biber ve sızma zeytinyağı ile bağlanmış sıcak domates sosu.</div>
+          <div class="item-price">175 ₺</div>
+        </div>
+        <div class="ctrl"></div>
+      </div>
     </div>
-  </div>
 
-  <script>
-    // =========================================================================
-    // AYARLAR VE MENÜ LİSTESİ (İleride GitHub üzerinden burayı düzenleyebilirsin)
-    // =========================================================================
-    const WHATSAPP_NUMARA = "905542016055";
+    <h2 class="section-title" id="ekstralar">Ekstralar</h2>
+    <div class="menu-list">
+      <div class="item-card" data-id="eks-tavuk" data-name="Izgara Tavuk Dilimleri" data-price="55">
+        <div class="item-info">
+          <div class="item-name">Izgara Tavuk Dilimleri</div>
+          <div class="item-desc">Baharatlarla marine edilmiş sulu tavuk göğsü.</div>
+          <div class="item-price">55 ₺</div>
+        </div>
+        <div class="ctrl"></div>
+      </div>
 
-    const MENU_VERILERI = [
-      {
-        kategoriId: "makarnalar",
-        kategoriAdi: "İmza Makarnalar",
-        urunler: [
-          {
-            id: "alfredo",
-            ad: "Linguine Alfredo",
-            aciklama: "İpeksi krema, sotelenmiş kültür mantarı, taze çekilmiş karabiber ve yıllanmış parmesan.",
-            fiyat: 210
-          },
-          {
-            id: "pesto",
-            ad: "Linguine Pesto",
-            aciklama: "Taze fesleğen, kavrulmuş dolmalık fıstık, sızma zeytinyağı ve parmesan.",
-            fiyat: 195
-          },
-          {
-            id: "bolognese",
-            ad: "Linguine Bolognese",
-            aciklama: "Ağır ateşte pişmiş dana kıymalı domates sosu, aromatik sebzeler ve parmesan.",
-            fiyat: 235
-          },
-          {
-            id: "arrabbiata",
-            ad: "Linguine Arrabbiata",
-            aciklama: "Sarımsak, acı kırmızı biber ve sızma zeytinyağı ile bağlanmış sıcak domates sosu.",
-            fiyat: 175
-          }
-        ]
-      },
-      {
-        kategoriId: "ekstralar",
-        kategoriAdi: "Ekstralar",
-        urunler: [
-          {
-            id: "eks-tavuk",
-            ad: "Izgara Tavuk Dilimleri",
-            aciklama: "Baharatlarla marine edilmiş sulu tavuk göğsü.",
-            fiyat: 55
-          },
-          {
-            id: "eks-parmesan",
-            ad: "Ekstra Yıllanmış Parmesan",
-            aciklama: "Taze rendelenmiş.",
-            fiyat: 30
-          }
-        ]
-      },
-      {
-        kategoriId: "icecekler",
-        kategoriAdi: "Soğuk İçecekler",
-        urunler: [
-          {
-            id: "ic-kola",
-            ad: "Coca-Cola / Zero (330 ml)",
-            aciklama: "Soğuk kutu.",
-            fiyat: 50
-          },
-          {
-            id: "ic-su",
-            ad: "Cam Şişe Su (330 ml)",
-            aciklama: "Soğuk.",
-            fiyat: 25
-          }
-        ]
-      }
-    ];
+      <div class="item-card" data-id="eks-parmesan" data-name="Ekstra Yıllanmış Parmesan" data-price="30">
+        <div class="item-info">
+          <div class="item-name">Ekstra Yıllanmış Parmesan</div>
+          <div class="item-desc">Taze rendelenmiş.</div>
+          <div class="item-price">30 ₺</div>
+        </div>
+        <div class="ctrl"></div>
+      </div>
+    </div>
 
-    // =========================================================================
-    // UYGULAMA MANTIĞI
-    // =========================================================================
-    const sepet = {};
-
-    function urunBul(id) {
-      for (const
+    <h2 class="section-title" id="icecekler">Soğuk İçecekler</h2>

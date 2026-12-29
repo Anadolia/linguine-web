@@ -6,7 +6,7 @@
   <title>Linguine • #InPastaWeTrust</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #F6F2E9;
@@ -62,17 +62,24 @@
       display: block;
     }
 
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      width: 100%;
+      max-width: 440px;
+    }
+
     .socials {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
       gap: 0.75rem;
       width: 100%;
-      max-width: 440px;
     }
 
     .btn {
-      flex: 1 1 190px;
+      flex: 1 1 180px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -91,6 +98,9 @@
     .btn-primary {
       background-color: var(--bordo);
       color: var(--bg);
+      font-weight: 700;
+      padding: 0.95rem 1.25rem;
+      box-shadow: 0 6px 18px rgba(110, 31, 26, 0.18);
     }
 
     .btn-secondary {
@@ -117,13 +127,19 @@
       </picture>
     </div>
 
-    <div class="socials">
-      <a href="https://instagram.com/thelinguinepasta" target="_blank" rel="noopener" class="btn btn-primary">
-        Instagram • @thelinguinepasta
+    <div class="actions">
+      <a href="/menu" class="btn btn-primary">
+        Menüyü İncele &amp; Sipariş Ver
       </a>
-      <a href="https://tiktok.com/@thelinguinepasta" target="_blank" rel="noopener" class="btn btn-secondary">
-        TikTok • @thelinguinepasta
-      </a>
+
+      <div class="socials">
+        <a href="https://instagram.com/thelinguinepasta" target="_blank" rel="noopener" class="btn btn-secondary">
+          Instagram • @thelinguinepasta
+        </a>
+        <a href="https://tiktok.com/@thelinguinepasta" target="_blank" rel="noopener" class="btn btn-secondary">
+          TikTok • @thelinguinepasta
+        </a>
+      </div>
     </div>
   </main>
 

@@ -8,693 +8,92 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg: #F6F2E9;
-      --surface: #FDFBF7;
-      --ink: #1E1D1B;
-      --muted: #66615B;
-      --bordo: #6E1F1A;
-      --bordo-soft: rgba(110, 31, 26, 0.08);
-      --border: #E5DEC9;
-      --green: #1F7A4C;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      background-color: var(--bg);
-      color: var(--ink);
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      padding-bottom: 105px;
-      line-height: 1.4;
-    }
-
-    .app-shell {
-      max-width: 640px;
-      margin: 0 auto;
-      background: var(--bg);
-      min-height: 100vh;
-    }
-
-    /* Üst Kapak (Hero Banner) */
-    .hero-wrap {
-      position: relative;
-      width: 100%;
-      height: 205px;
-      background: #2C1810;
-      overflow: hidden;
-    }
-
-    .hero-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .hero-overlay {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(0,0,0,0.38) 0%, rgba(0,0,0,0.05) 55%, rgba(246,242,233,0.95) 100%);
-    }
-
-    .hero-top-bar {
-      position: absolute;
-      top: 14px;
-      left: 16px;
-      right: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      z-index: 5;
-    }
-
-    .circle-btn {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: var(--surface);
-      color: var(--ink);
-      border: 1px solid var(--border);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 18px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
-      cursor: pointer;
-    }
-
-    .hero-actions {
-      display: flex;
-      gap: 8px;
-    }
-
-    /* Mağaza Başlık & Bilgi Kartı */
-    .store-header {
-      padding: 0 16px 14px;
-      margin-top: -22px;
-      position: relative;
-      z-index: 6;
-    }
-
-    .badge-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 5px 11px;
-      border-radius: 99px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--bordo);
-      margin-bottom: 10px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-    }
-
-    .store-title-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 4px;
-    }
-
-    .rating-box {
-      background: var(--bordo);
-      color: var(--bg);
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 8px;
-      line-height: 1.1;
-      text-align: center;
-    }
-
-    .store-name {
-      font-size: 24px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: var(--ink);
-    }
-
-    .store-meta {
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 14px;
-    }
-
-    /* Sipariş Tipi Seçici (Masa / Gel-Al / Eve Teslimat) */
-    .mode-switcher {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 4px;
-      margin-bottom: 10px;
-      gap: 4px;
-    }
-
-    .mode-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 700;
-      padding: 9px 6px;
-      border-radius: 10px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .mode-btn.active {
-      background: var(--bordo);
-      color: var(--bg);
-      box-shadow: 0 2px 6px rgba(110, 31, 26, 0.2);
-    }
-
-    .info-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 11px 14px;
-      margin-bottom: 10px;
-    }
-
-    .info-col {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .info-col:first-child {
-      border-right: 1px solid var(--border);
-      padding-right: 12px;
-    }
-
-    .info-col:last-child {
-      padding-left: 12px;
-    }
-
-    .info-label {
-      font-size: 11px;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .info-val {
-      font-size: 13.5px;
-      font-weight: 700;
-      color: var(--ink);
-    }
-
-    /* Sadakat Kartı Özeti (10 Siparişte 1 Ücretsiz) */
-    .loyalty-banner {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      margin-bottom: 8px;
-    }
-
-    .loyalty-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-
-    .loyalty-title {
-      font-size: 12.5px;
-      font-weight: 800;
-      color: var(--bordo);
-    }
-
-    .loyalty-count {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--ink);
-      background: var(--bordo-soft);
-      padding: 2px 8px;
-      border-radius: 99px;
-    }
-
-    .stamps-row {
-      display: grid;
-      grid-template-columns: repeat(10, 1fr);
-      gap: 4px;
-      margin-bottom: 6px;
-    }
-
-    .stamp-dot {
-      aspect-ratio: 1;
-      border-radius: 50%;
-      border: 1.5px solid var(--border);
-      background: var(--bg);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 10px;
-      font-weight: 800;
-      color: var(--muted);
-    }
-
-    .stamp-dot.filled {
-      background: var(--bordo);
-      border-color: var(--bordo);
-      color: var(--bg);
-    }
-
-    .stamp-dot.reward {
-      border-color: var(--green);
-      color: var(--green);
-    }
-
-    .stamp-dot.reward.filled {
-      background: var(--green);
-      border-color: var(--green);
-      color: #fff;
-    }
-
-    .loyalty-sub {
-      font-size: 11.5px;
-      color: var(--muted);
-    }
-
-    /* Arama Kutusu (Açılır) */
-    .search-bar-wrap {
-      display: none;
-      padding: 0 16px 12px;
-    }
-
-    .search-bar-wrap.active {
-      display: block;
-    }
-
-    .search-input {
-      width: 100%;
-      padding: 11px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--bordo);
-      background: var(--surface);
-      font-family: inherit;
-      font-size: 14px;
-      color: var(--ink);
-      outline: none;
-    }
-
-    /* Yapışkan Kategori Sekmeleri */
-    .sticky-tabs {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(246, 242, 233, 0.96);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      overflow-x: auto;
-      scrollbar-width: none;
-      padding: 0 16px;
-      gap: 20px;
-    }
-
-    .sticky-tabs::-webkit-scrollbar {
-      display: none;
-    }
-
-    .tab-link {
-      text-decoration: none;
-      color: var(--muted);
-      font-size: 14px;
-      font-weight: 700;
-      padding: 13px 2px;
-      white-space: nowrap;
-      border-bottom: 3px solid transparent;
-      transition: color 0.15s, border-color 0.15s;
-    }
-
-    .tab-link.active {
-      color: var(--ink);
-      border-bottom-color: var(--bordo);
-    }
-
-    /* Menü Bölümleri ve Ürün Satırları */
-    .menu-section {
-      padding: 20px 16px 6px;
-      scroll-margin-top: 52px;
-    }
-
-    .section-heading {
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--ink);
-      margin-bottom: 14px;
-      letter-spacing: -0.01em;
-    }
-
-    .section-heading span {
-      font-weight: 500;
-      color: var(--muted);
-      font-size: 14px;
-    }
-
-    .product-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 14px;
-      padding: 14px 0;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .product-row:last-child {
-      border-bottom: none;
-    }
-
-    .product-left {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .product-title {
-      font-size: 15.5px;
-      font-weight: 700;
-      color: var(--ink);
-      margin-bottom: 4px;
-    }
-
-    .product-desc {
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 12px;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .action-price-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 8px;
-    }
-
-    .plus-btn {
-      background: var(--ink);
-      color: var(--bg);
-      border: none;
-      border-radius: 10px;
-      width: 44px;
-      height: 32px;
-      font-size: 20px;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    .qty-pill {
-      display: inline-flex;
-      align-items: center;
-      background: var(--bordo);
-      color: var(--bg);
-      border-radius: 10px;
-      height: 32px;
-      overflow: hidden;
-    }
-
-    .qty-pill button {
-      background: transparent;
-      border: none;
-      color: var(--bg);
-      width: 32px;
-      height: 32px;
-      font-size: 17px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .qty-pill span {
-      min-width: 22px;
-      text-align: center;
-      font-size: 13.5px;
-      font-weight: 700;
-    }
-
-    .product-price {
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--ink);
-    }
-
-    .product-tag {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--bordo);
-    }
-
-    .product-right {
-      width: 104px;
-      height: 104px;
-      border-radius: 14px;
-      overflow: hidden;
-      flex-shrink: 0;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .product-right img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .placeholder-icon {
-      font-size: 28px;
-      opacity: 0.75;
-    }
-
-    /* Alt Sabit Sepet Barı */
-    .bottom-cart-bar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 30;
-      padding: 12px 16px;
-      background: rgba(246, 242, 233, 0.96);
-      backdrop-filter: blur(8px);
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: center;
-    }
-
-    .cart-cta {
-      width: 100%;
-      max-width: 608px;
-      background: var(--bordo);
-      color: var(--bg);
-      border: none;
-      border-radius: 14px;
-      padding: 14px 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 6px 18px rgba(110, 31, 26, 0.22);
-    }
-
-    .cart-cta:disabled {
-      opacity: 0.45;
-      box-shadow: none;
-      cursor: default;
-    }
-
-    .cart-badge {
-      background: rgba(246, 242, 233, 0.2);
-      padding: 2px 9px;
-      border-radius: 8px;
-      font-size: 13px;
-    }
-
-    /* Sipariş Özeti Penceresi */
-    .modal-bg {
-      position: fixed;
-      inset: 0;
-      background: rgba(30, 29, 27, 0.58);
-      z-index: 50;
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-    }
-
-    .modal-bg.open {
-      display: flex;
-    }
-
-    .modal-box {
-      background: var(--bg);
-      width: 100%;
-      max-width: 640px;
-      border-radius: 22px 22px 0 0;
-      padding: 20px 18px 28px;
-      max-height: 90dvh;
-      overflow-y: auto;
-    }
-
-    .modal-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-bottom: 12px;
-      margin-bottom: 12px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .modal-top h3 {
-      font-size: 18px;
-      font-weight: 800;
-    }
-
-    .modal-top-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .clear-cart-btn {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--muted);
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 6px 10px;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-
-    .modal-close {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      font-size: 20px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .cart-line {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-    }
-
-    .field-label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      margin: 12px 0 5px;
-    }
-
-    .field-input, .field-textarea {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      font-family: inherit;
-      font-size: 14px;
-      color: var(--ink);
-    }
-
-    .field-textarea {
-      resize: vertical;
-      min-height: 66px;
-    }
-
-    .pay-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 4px;
-    }
-
-    .pay-btn {
-      padding: 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--ink);
-      cursor: pointer;
-    }
-
-    .pay-btn.active {
-      border-color: var(--bordo);
-      background: var(--bordo-soft);
-      color: var(--bordo);
-    }
-
-    .reward-alert {
-      background: rgba(31, 122, 76, 0.12);
-      border: 1px solid var(--green);
-      color: var(--green);
-      padding: 11px 12px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 700;
-      margin-top: 12px;
-    }
-
-    .wa-submit {
-      width: 100%;
-      background: var(--green);
-      color: #fff;
-      border: none;
-      border-radius: 14px;
-      padding: 15px;
-      font-size: 15.5px;
-      font-weight: 700;
-      margin-top: 16px;
-      cursor: pointer;
-    }
+    :root { --bg:#F6F2E9; --surface:#FDFBF7; --ink:#1E1D1B; --muted:#66615B; --bordo:#6E1F1A; --bordo-soft:rgba(110,31,26,0.08); --border:#E5DEC9; --green:#1F7A4C; }
+    * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+    html { scroll-behavior:smooth; }
+    body { background:var(--bg); color:var(--ink); font-family:'Plus Jakarta Sans',sans-serif; padding-bottom:105px; line-height:1.4; }
+    .app-shell { max-width:640px; margin:0 auto; background:var(--bg); min-height:100vh; }
+    .hero-wrap { position:relative; width:100%; height:205px; background:#2C1810; overflow:hidden; }
+    .hero-wrap img { width:100%; height:100%; object-fit:cover; display:block; }
+    .hero-overlay { position:absolute; inset:0; background:linear-gradient(180deg,rgba(0,0,0,0.38) 0%,rgba(0,0,0,0.05) 55%,rgba(246,242,233,0.95) 100%); }
+    .hero-top-bar { position:absolute; top:14px; left:16px; right:16px; display:flex; justify-content:space-between; align-items:center; z-index:5; }
+    .circle-btn { width:40px; height:40px; border-radius:50%; background:var(--surface); color:var(--ink); border:1px solid var(--border); display:inline-flex; align-items:center; justify-content:center; text-decoration:none; font-weight:700; font-size:18px; box-shadow:0 4px 12px rgba(0,0,0,0.12); cursor:pointer; }
+    .hero-actions { display:flex; gap:8px; }
+    .store-header { padding:0 16px 14px; margin-top:-22px; position:relative; z-index:6; }
+    .badge-pill { display:inline-flex; align-items:center; gap:6px; background:var(--surface); border:1px solid var(--border); padding:5px 11px; border-radius:99px; font-size:12px; font-weight:700; color:var(--bordo); margin-bottom:10px; }
+    .store-title-row { display:flex; align-items:center; gap:10px; margin-bottom:4px; }
+    .rating-box { background:var(--bordo); color:var(--bg); font-size:12px; font-weight:700; padding:4px 8px; border-radius:8px; }
+    .store-name { font-size:24px; font-weight:800; letter-spacing:-0.02em; }
+    .store-meta { font-size:13px; color:var(--muted); margin-bottom:14px; }
+    .mode-switcher { display:grid; grid-template-columns:repeat(3,1fr); background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:4px; margin-bottom:10px; gap:4px; }
+    .mode-btn { border:none; background:transparent; color:var(--muted); font-family:inherit; font-size:12.5px; font-weight:700; padding:9px 6px; border-radius:10px; cursor:pointer; }
+    .mode-btn.active { background:var(--bordo); color:var(--bg); }
+    .info-grid { display:grid; grid-template-columns:1fr 1fr; background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:11px 14px; margin-bottom:10px; }
+    .info-col { display:flex; flex-direction:column; gap:2px; }
+    .info-col:first-child { border-right:1px solid var(--border); padding-right:12px; }
+    .info-col:last-child { padding-left:12px; }
+    .info-label { font-size:11px; color:var(--muted); font-weight:600; }
+    .info-val { font-size:13.5px; font-weight:700; }
+    .loyalty-banner { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:12px 14px; margin-bottom:8px; }
+    .loyalty-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+    .loyalty-title { font-size:12.5px; font-weight:800; color:var(--bordo); }
+    .loyalty-count { font-size:12px; font-weight:700; background:var(--bordo-soft); padding:2px 8px; border-radius:99px; }
+    .stamps-row { display:grid; grid-template-columns:repeat(10,1fr); gap:4px; margin-bottom:6px; }
+    .stamp-dot { aspect-ratio:1; border-radius:50%; border:1.5px solid var(--border); background:var(--bg); display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:800; color:var(--muted); }
+    .stamp-dot.filled { background:var(--bordo); border-color:var(--bordo); color:var(--bg); }
+    .stamp-dot.reward { border-color:var(--green); color:var(--green); }
+    .stamp-dot.reward.filled { background:var(--green); border-color:var(--green); color:#fff; }
+    .loyalty-sub { font-size:11.5px; color:var(--muted); }
+    .search-bar-wrap { display:none; padding:0 16px 12px; }
+    .search-bar-wrap.active { display:block; }
+    .search-input { width:100%; padding:11px 14px; border-radius:12px; border:1px solid var(--bordo); background:var(--surface); font-family:inherit; font-size:14px; }
+    .sticky-tabs { position:sticky; top:0; z-index:20; background:rgba(246,242,233,0.96); backdrop-filter:blur(10px); border-bottom:1px solid var(--border); display:flex; overflow-x:auto; scrollbar-width:none; padding:0 16px; gap:20px; }
+    .sticky-tabs::-webkit-scrollbar { display:none; }
+    .tab-link { text-decoration:none; color:var(--muted); font-size:14px; font-weight:700; padding:13px 2px; white-space:nowrap; border-bottom:3px solid transparent; }
+    .tab-link.active { color:var(--ink); border-bottom-color:var(--bordo); }
+    .menu-section { padding:20px 16px 6px; scroll-margin-top:52px; }
+    .section-heading { font-size:18px; font-weight:800; margin-bottom:14px; }
+    .section-heading span { font-weight:500; color:var(--muted); font-size:14px; }
+    .product-row { display:flex; justify-content:space-between; align-items:flex-start; gap:14px; padding:14px 0; border-bottom:1px solid var(--border); }
+    .product-row:last-child { border-bottom:none; }
+    .product-left { flex:1; min-width:0; }
+    .product-title { font-size:15.5px; font-weight:700; margin-bottom:4px; }
+    .product-desc { font-size:13px; color:var(--muted); margin-bottom:12px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .action-price-row { display:flex; align-items:center; gap:12px; margin-bottom:8px; }
+    .plus-btn { background:var(--ink); color:var(--bg); border:none; border-radius:10px; width:44px; height:32px; font-size:20px; font-weight:600; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; }
+    .qty-pill { display:inline-flex; align-items:center; background:var(--bordo); color:var(--bg); border-radius:10px; height:32px; overflow:hidden; }
+    .qty-pill button { background:transparent; border:none; color:var(--bg); width:32px; height:32px; font-size:17px; font-weight:700; cursor:pointer; }
+    .qty-pill span { min-width:22px; text-align:center; font-size:13.5px; font-weight:700; }
+    .product-price { font-size:15px; font-weight:800; }
+    .product-tag { font-size:12px; font-weight:600; color:var(--bordo); }
+    .product-right { width:104px; height:104px; border-radius:14px; overflow:hidden; flex-shrink:0; background:var(--surface); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; }
+    .product-right img { width:100%; height:100%; object-fit:cover; display:block; }
+    .placeholder-icon { font-size:28px; opacity:0.75; }
+    .bottom-cart-bar { position:fixed; bottom:0; left:0; right:0; z-index:30; padding:12px 16px; background:rgba(246,242,233,0.96); border-top:1px solid var(--border); display:flex; justify-content:center; }
+    .cart-cta { width:100%; max-width:608px; background:var(--bordo); color:var(--bg); border:none; border-radius:14px; padding:14px 18px; display:flex; justify-content:space-between; align-items:center; font-size:15px; font-weight:700; cursor:pointer; }
+    .cart-cta:disabled { opacity:0.45; cursor:default; }
+    .cart-badge { background:rgba(246,242,233,0.2); padding:2px 9px; border-radius:8px; font-size:13px; }
+    .modal-bg { position:fixed; inset:0; background:rgba(30,29,27,0.58); z-index:50; display:none; align-items:flex-end; justify-content:center; }
+    .modal-bg.open { display:flex; }
+    .modal-box { background:var(--bg); width:100%; max-width:640px; border-radius:22px 22px 0 0; padding:20px 18px 28px; max-height:90dvh; overflow-y:auto; }
+    .modal-top { display:flex; justify-content:space-between; align-items:center; padding-bottom:12px; margin-bottom:12px; border-bottom:1px solid var(--border); }
+    .modal-top h3 { font-size:18px; font-weight:800; }
+    .modal-top-actions { display:flex; align-items:center; gap:8px; }
+    .clear-cart-btn { background:transparent; border:1px solid var(--border); color:var(--muted); font-family:inherit; font-size:12px; font-weight:700; padding:6px 10px; border-radius:8px; cursor:pointer; }
+    .modal-close { width:34px; height:34px; border-radius:50%; border:1px solid var(--border); background:var(--surface); font-size:20px; font-weight:700; cursor:pointer; }
+    .cart-line { display:flex; justify-content:space-between; align-items:center; background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-bottom:8px; }
+    .field-label { display:block; font-size:12px; font-weight:700; color:var(--muted); margin:12px 0 5px; }
+    .field-input, .field-textarea { width:100%; padding:11px 12px; border-radius:12px; border:1px solid var(--border); background:var(--surface); font-family:inherit; font-size:14px; color:var(--ink); }
+    .field-textarea { resize:vertical; min-height:66px; }
+    .pay-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:4px; }
+    .pay-btn { padding:10px; border-radius:10px; border:1px solid var(--border); background:var(--surface); font-family:inherit; font-size:13px; font-weight:700; color:var(--ink); cursor:pointer; }
+    .pay-btn.active { border-color:var(--bordo); background:var(--bordo-soft); color:var(--bordo); }
+    .reward-alert { background:rgba(31,122,76,0.12); border:1px solid var(--green); color:var(--green); padding:11px 12px; border-radius:12px; font-size:13px; font-weight:700; margin-top:12px; }
+    .wa-submit { width:100%; background:var(--green); color:#fff; border:none; border-radius:14px; padding:15px; font-size:15.5px; font-weight:700; margin-top:16px; cursor:pointer; }
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <!-- Üst Kapak Fotoğrafı ve Geri Dönüş -->
     <div class="hero-wrap">
       <img src="hero-mobile.jpg" alt="Linguine Taze Makarna" onerror="this.style.display='none'">
       <div class="hero-overlay"></div>
@@ -707,7 +106,6 @@
       </div>
     </div>
 
-    <!-- Mağaza Bilgileri -->
     <div class="store-header">
       <div class="badge-pill">&#9733; #InPastaWeTrust • Taze Günlük Üretim</div>
       <div class="store-title-row">
@@ -716,7 +114,6 @@
       </div>
       <div class="store-meta">10:00 – 22:00 • İtalyan Makarna &amp; Sos Barı</div>
 
-      <!-- Sipariş Tipi Seçici -->
       <div class="mode-switcher" id="topModeSwitcher">
         <button type="button" class="mode-btn active" data-mode="masa">Masadayım</button>
         <button type="button" class="mode-btn" data-mode="gelal">Gel-Al</button>
@@ -725,17 +122,16 @@
 
       <div class="info-grid">
         <div class="info-col">
-          <span class="info-label" id="infoLeftLabel">Servis Süresi</span>
+          <span class="info-label" id="infoLeftLabel">Masa Servisi</span>
           <span class="info-val" id="infoLeftVal">8 – 10 dk • Masaya Sıcak</span>
         </div>
         <div class="info-col">
-          <span class="info-label" id="infoRightLabel">Ödeme &amp; Sipariş</span>
-          <span class="info-val" id="infoRightVal">WhatsApp ile Hızlı İletim</span>
+          <span class="info-label" id="infoRightLabel">Sipariş Yöntemi</span>
+          <span class="info-val" id="infoRightVal">Masadan WhatsApp Siparişi</span>
         </div>
       </div>
 
-      <!-- Eve Teslimat Sadakat Kartı (10 Siparişte 1 Ücretsiz) -->
-      <div class="loyalty-banner" id="loyaltyBanner">
+      <div class="loyalty-banner">
         <div class="loyalty-top">
           <span class="loyalty-title">&#127837; Eve Sipariş Sadakat Kartı • 10 Siparişte 1 Ücretsiz</span>
           <span class="loyalty-count" id="loyaltyCounterText">0 / 10</span>
@@ -745,19 +141,16 @@
       </div>
     </div>
 
-    <!-- Arama Kutusu -->
     <div class="search-bar-wrap" id="searchWrap">
       <input type="text" id="searchInput" class="search-input" placeholder="Menüde sos veya ürün ara (örn: Alfredo, Pesto)..." />
     </div>
 
-    <!-- Yapışkan Kategori Sekmeleri -->
     <nav class="sticky-tabs" id="catTabs">
       <a href="#makarnalar" class="tab-link active">İmza Makarnalar</a>
       <a href="#ekstralar" class="tab-link">Ekstralar</a>
       <a href="#icecekler" class="tab-link">Soğuk İçecekler</a>
     </nav>
 
-    <!-- İMZA MAKARNALAR -->
     <section class="menu-section" id="makarnalar">
       <h2 class="section-heading">İmza Makarnalar <span>(4 Ürün)</span></h2>
 
@@ -765,131 +158,84 @@
         <div class="product-left">
           <div class="product-title">Linguine Alfredo</div>
           <div class="product-desc">İpeksi krema, sotelenmiş kültür mantarı, taze çekilmiş karabiber ve yıllanmış parmesan.</div>
-          <div class="action-price-row">
-            <div class="ctrl"></div>
-            <span class="product-price">210 TL</span>
-          </div>
+          <div class="action-price-row"><div class="ctrl"></div><span class="product-price">210 TL</span></div>
           <div class="product-tag">&#9733; En Çok Tercih Edilen</div>
         </div>
-        <div class="product-right">
-          <img src="Linguine%20Alfredo" alt="Linguine Alfredo" onerror="this.parentElement.innerHTML='<span class=placeholder-icon>&#127837;</span>'">
-        </div>
+        <div class="product-right"><img src="Linguine%20Alfredo" alt="Linguine Alfredo" onerror="this.parentElement.innerHTML='<span class=placeholder-icon>&#127837;</span>'"></div>
       </div>
 
       <div class="product-row" data-id="pesto" data-name="Linguine Pesto" data-price="195">
         <div class="product-left">
           <div class="product-title">Linguine Pesto</div>
           <div class="product-desc">Taze fesleğen, kavrulmuş dolmalık fıstık, sızma zeytinyağı ve parmesan.</div>
-          <div class="action-price-row">
-            <div class="ctrl"></div>
-            <span class="product-price">195 TL</span>
-          </div>
+          <div class="action-price-row"><div class="ctrl"></div><span class="product-price">195 TL</span></div>
           <div class="product-tag">&#127807; Taze Fesleğenli</div>
         </div>
-        <div class="product-right">
-          <img src="Linguine%20Pesto" alt="Linguine Pesto" onerror="this.parentElement.innerHTML='<span class=placeholder-icon>&#127837;</span>'">
-        </div>
+        <div class="product-right"><img src="Linguine%20Pesto" alt="Linguine Pesto" onerror="this.parentElement.innerHTML='<span class=placeholder-icon>&#127837;</span>'"></div>
       </div>
 
       <div class="product-row" data-id="bolognese" data-name="Linguine Bolognese" data-price="235">
         <div class="product-left">
           <div class="product-title">Linguine Bolognese</div>
           <div class="product-desc">Ağır ateşte pişmiş dana kıymalı domates sosu, aromatik sebzeler ve parmesan.</div>
-          <div class="action-price-row">
-            <div class="ctrl"></div>
-            <span class="product-price">235 TL</span>
-          </div>
+          <div class="action-price-row"><div class="ctrl"></div><span class="product-price">235 TL</span></div>
           <div class="product-tag">&#128293; Ağır Ateş Ragù</div>
         </div>
-        <div class="product-right">
-          <img src="Linguine%20Bolognese" alt="Linguine Bolognese" onerror="this.parentElement.innerHTML='<span class=placeholder-icon>&#127837;</span>'">
-        </div>
+        <div class="product-right"><img src="Linguine%20Bolognese" alt="Linguine Bolognese" onerror="this.parentElement.innerHTML='<span class=placeholder-icon>&#127837;</span>'"></div>
       </div>
 
       <div class="product-row" data-id="arrabbiata" data-name="Linguine Arrabbiata" data-price="175">
         <div class="product-left">
           <div class="product-title">Linguine Arrabbiata</div>
           <div class="product-desc">Sarımsak, acı kırmızı biber ve sızma zeytinyağı ile bağlanmış sıcak domates sosu.</div>
-          <div class="action-price-row">
-            <div class="ctrl"></div>
-            <span class="product-price">175 TL</span>
-          </div>
+          <div class="action-price-row"><div class="ctrl"></div><span class="product-price">175 TL</span></div>
           <div class="product-tag">&#127798; Acı Severlere</div>
         </div>
-        <div class="product-right">
-          <img src="Linguine%20Arrabbiata" alt="Linguine Arrabbiata" onerror="this.parentElement.innerHTML='<span class=placeholder-icon>&#127837;</span>'">
-        </div>
+        <div class="product-right"><img src="Linguine%20Arrabbiata" alt="Linguine Arrabbiata" onerror="this.parentElement.innerHTML='<span class=placeholder-icon>&#127837;</span>'"></div>
       </div>
     </section>
 
-    <!-- EKSTRALAR -->
     <section class="menu-section" id="ekstralar">
       <h2 class="section-heading">Ekstralar <span>(2 Ürün)</span></h2>
-
       <div class="product-row" data-id="eks-tavuk" data-name="Izgara Tavuk Dilimleri" data-price="55">
         <div class="product-left">
           <div class="product-title">Izgara Tavuk Dilimleri</div>
           <div class="product-desc">Baharatlarla marine edilmiş sulu tavuk göğsü.</div>
-          <div class="action-price-row">
-            <div class="ctrl"></div>
-            <span class="product-price">55 TL</span>
-          </div>
+          <div class="action-price-row"><div class="ctrl"></div><span class="product-price">55 TL</span></div>
         </div>
-        <div class="product-right">
-          <span class="placeholder-icon">&#127831;</span>
-        </div>
+        <div class="product-right"><span class="placeholder-icon">&#127831;</span></div>
       </div>
-
       <div class="product-row" data-id="eks-parmesan" data-name="Ekstra Yıllanmış Parmesan" data-price="30">
         <div class="product-left">
           <div class="product-title">Ekstra Yıllanmış Parmesan</div>
           <div class="product-desc">Taze rendelenmiş.</div>
-          <div class="action-price-row">
-            <div class="ctrl"></div>
-            <span class="product-price">30 TL</span>
-          </div>
+          <div class="action-price-row"><div class="ctrl"></div><span class="product-price">30 TL</span></div>
         </div>
-        <div class="product-right">
-          <span class="placeholder-icon">&#129472;</span>
-        </div>
+        <div class="product-right"><span class="placeholder-icon">&#129472;</span></div>
       </div>
     </section>
 
-    <!-- SOĞUK İÇECEKLER -->
     <section class="menu-section" id="icecekler">
       <h2 class="section-heading">Soğuk İçecekler <span>(2 Ürün)</span></h2>
-
       <div class="product-row" data-id="ic-kola" data-name="Coca-Cola / Zero (330 ml)" data-price="50">
         <div class="product-left">
           <div class="product-title">Coca-Cola / Zero (330 ml)</div>
           <div class="product-desc">Soğuk kutu.</div>
-          <div class="action-price-row">
-            <div class="ctrl"></div>
-            <span class="product-price">50 TL</span>
-          </div>
+          <div class="action-price-row"><div class="ctrl"></div><span class="product-price">50 TL</span></div>
         </div>
-        <div class="product-right">
-          <span class="placeholder-icon">&#129380;</span>
-        </div>
+        <div class="product-right"><span class="placeholder-icon">&#129380;</span></div>
       </div>
-
       <div class="product-row" data-id="ic-su" data-name="Cam Şişe Su (330 ml)" data-price="25">
         <div class="product-left">
           <div class="product-title">Cam Şişe Su (330 ml)</div>
           <div class="product-desc">Soğuk.</div>
-          <div class="action-price-row">
-            <div class="ctrl"></div>
-            <span class="product-price">25 TL</span>
-          </div>
+          <div class="action-price-row"><div class="ctrl"></div><span class="product-price">25 TL</span></div>
         </div>
-        <div class="product-right">
-          <span class="placeholder-icon">&#128167;</span>
-        </div>
+        <div class="product-right"><span class="placeholder-icon">&#128167;</span></div>
       </div>
     </section>
   </div>
 
-  <!-- Sabit Alt Sepet Çubuğu -->
   <div class="bottom-cart-bar">
     <button class="cart-cta" id="openCartBtn" disabled>
       <span class="cart-badge" id="cartBadge">0</span>
@@ -898,7 +244,6 @@
     </button>
   </div>
 
-  <!-- Sipariş Özeti Modalı -->
   <div class="modal-bg" id="cartModal" onclick="if(event.target===this) closeCart()">
     <div class="modal-box">
       <div class="modal-top">
@@ -909,8 +254,7 @@
         </div>
       </div>
 
-      <!-- Modal İçi Sipariş Tipi Geçişi -->
-      <div class="mode-switcher" id="modalModeSwitcher">
+      <div class="mode-switcher">
         <button type="button" class="mode-btn active" data-mode="masa">Masadayım</button>
         <button type="button" class="mode-btn" data-mode="gelal">Gel-Al</button>
         <button type="button" class="mode-btn" data-mode="eve">Eve Teslimat</button>
@@ -918,13 +262,11 @@
 
       <div id="modalList"></div>
 
-      <!-- MASA ALANLARI -->
       <div id="fieldsMasa">
         <label class="field-label">Masa Numaranız *</label>
         <input type="text" id="tableInput" class="field-input" placeholder="Örn: Masa 4" />
       </div>
 
-      <!-- GEL-AL ALANLARI -->
       <div id="fieldsGelal" style="display:none;">
         <label class="field-label">Adınız Soyadınız *</label>
         <input type="text" id="pickupNameInput" class="field-input" placeholder="Örn: Ahmet Yılmaz" />
@@ -932,21 +274,16 @@
         <input type="text" id="pickupTimeInput" class="field-input" placeholder="Örn: 15 dakika sonra" />
       </div>
 
-      <!-- EVE TESLİMAT ALANLARI + SADAKAT NUMARASI -->
       <div id="fieldsEve" style="display:none;">
         <label class="field-label">Üye Sadakat Numaranız (Telefon veya Üye Kodu) *</label>
         <input type="text" id="loyaltyIdInput" class="field-input" placeholder="Örn: 0555 123 4567 veya LNG-101" />
-
         <div id="rewardBox" class="reward-alert" style="display:none;">
           &#127881; Tebrikler! 10. Sipariş Hediyeniz Aktif: Bu siparişte 1 İmza Makarna ÜCRETSİZ!
         </div>
-
         <label class="field-label">Adınız Soyadınız *</label>
         <input type="text" id="delivNameInput" class="field-input" placeholder="Örn: Ahmet Yılmaz" />
-
         <label class="field-label">Açık Teslimat Adresi *</label>
         <textarea id="addressInput" class="field-textarea" placeholder="Mahalle, sokak, bina no, daire no ve tarif..."></textarea>
-
         <label class="field-label">Kapıda Ödeme Seçeneği</label>
         <div class="pay-row" id="payRow">
           <button type="button" class="pay-btn active" data-pay="Kapıda Kredi/Banka Kartı">Kapıda Kart</button>
@@ -956,7 +293,6 @@
 
       <label class="field-label">Sipariş Notu (Opsiyonel)</label>
       <input type="text" id="noteInput" class="field-input" placeholder="Örn: Acısı az olsun, çatal/peçete eklensin" />
-
       <button type="button" class="wa-submit" id="waSendBtn">WhatsApp ile Siparişi Gönder</button>
     </div>
   </div>
@@ -965,36 +301,23 @@
     const WHATSAPP_NO = "905542016055";
     const STORAGE_KEY = "linguine_state_v1";
     const rows = [...document.querySelectorAll(".product-row")];
+    const NL = "\n";
 
-    // Kalıcı Hafıza (Sayfa yenilense bile korunur)
     let state = {
-      cart: {},
-      mode: "masa", // 'masa' | 'gelal' | 'eve'
-      table: "",
-      pickupName: "",
-      pickupTime: "",
-      delivName: "",
-      address: "",
-      payMethod: "Kapıda Kredi/Banka Kartı",
-      note: "",
-      loyaltyId: "",
-      loyaltyCount: 0 // 0..9 arası mevcut damga sayısı (10. siparişte hediye)
+      cart: {}, mode: "masa", table: "", pickupName: "", pickupTime: "",
+      delivName: "", address: "", payMethod: "Kapıda Kredi/Banka Kartı",
+      note: "", loyaltyId: "", loyaltyCount: 0
     };
 
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      if (saved && typeof saved === "object") {
-        state = { ...state, ...saved };
-      }
+      if (saved && typeof saved === "object") state = { ...state, ...saved };
     } catch (e) {}
 
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     }
 
-    // Form alanlarını hafızadan doldur
     function hydrateInputs() {
       document.getElementById("tableInput").value = state.table || "";
       document.getElementById("pickupNameInput").value = state.pickupName || "";
@@ -1003,18 +326,15 @@
       document.getElementById("addressInput").value = state.address || "";
       document.getElementById("loyaltyIdInput").value = state.loyaltyId || "";
       document.getElementById("noteInput").value = state.note || "";
-
       document.querySelectorAll("#payRow .pay-btn").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.pay === state.payMethod);
       });
     }
 
-    // Sipariş Modu UI Güncelleme
     function applyModeUI() {
       document.querySelectorAll(".mode-btn").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.mode === state.mode);
       });
-
       const leftLabel = document.getElementById("infoLeftLabel");
       const leftVal = document.getElementById("infoLeftVal");
       const rightLabel = document.getElementById("infoRightLabel");
@@ -1040,27 +360,22 @@
         rightLabel.textContent = "Sadakat Avantajı";
         rightVal.textContent = "10 Siparişte 1 Makarna Bedava";
       }
-
       renderLoyalty();
     }
 
     function renderLoyalty() {
       const count = Number(state.loyaltyCount) || 0;
-      const stampsRow = document.getElementById("stampsRow");
-      const counterText = document.getElementById("loyaltyCounterText");
-      const subText = document.getElementById("loyaltySubText");
-      const rewardBox = document.getElementById("rewardBox");
-
-      counterText.textContent = `${count} / 10`;
-
+      document.getElementById("loyaltyCounterText").textContent = count + " / 10";
       let html = "";
       for (let i = 1; i <= 10; i++) {
         const isReward = i === 10;
         const isFilled = i <= count;
         html += `<div class="stamp-dot ${isFilled ? "filled" : ""} ${isReward ? "reward" : ""}">${isReward ? "★" : i}</div>`;
       }
-      stampsRow.innerHTML = html;
+      document.getElementById("stampsRow").innerHTML = html;
 
+      const subText = document.getElementById("loyaltySubText");
+      const rewardBox = document.getElementById("rewardBox");
       if (count >= 9) {
         subText.innerHTML = `<strong style="color:var(--green)">Tebrikler! Sıradaki Eve Teslimat siparişinizde 1 İmza Makarna ÜCRETSİZ!</strong>`;
         rewardBox.style.display = "block";
@@ -1074,33 +389,24 @@
     }
 
     function render() {
-      let count = 0;
-      let total = 0;
-
+      let count = 0, total = 0;
       rows.forEach(row => {
         const id = row.dataset.id;
         const price = Number(row.dataset.price);
         const qty = state.cart[id] || 0;
         const ctrl = row.querySelector(".ctrl");
-
         if (qty === 0) {
-          ctrl.innerHTML = `<button class="plus-btn" onclick="updateQty('${id}', 1)" aria-label="Ekle">+</button>`;
+          ctrl.innerHTML = `<button class="plus-btn" onclick="updateQty('${id}', 1)">+</button>`;
         } else {
           count += qty;
           total += price * qty;
-          ctrl.innerHTML = `
-            <div class="qty-pill">
-              <button onclick="updateQty('${id}', -1)">&minus;</button>
-              <span>${qty}</span>
-              <button onclick="updateQty('${id}', 1)">+</button>
-            </div>`;
+          ctrl.innerHTML = `<div class="qty-pill"><button onclick="updateQty('${id}', -1)">&minus;</button><span>${qty}</span><button onclick="updateQty('${id}', 1)">+</button></div>`;
         }
       });
 
       const cta = document.getElementById("openCartBtn");
       document.getElementById("cartBadge").textContent = count;
-      document.getElementById("cartTotal").textContent = `${total} TL`;
-
+      document.getElementById("cartTotal").textContent = total + " TL";
       if (count === 0) {
         cta.disabled = true;
         document.getElementById("cartLabel").textContent = "Sepetiniz Boş";
@@ -1110,7 +416,6 @@
         const modeTag = state.mode === "masa" ? "Masa" : state.mode === "gelal" ? "Gel-Al" : "Eve Teslimat";
         document.getElementById("cartLabel").textContent = `Sepeti Gör (${modeTag})`;
       }
-
       renderModal();
       saveState();
     }
@@ -1123,53 +428,24 @@
     }
 
     function renderModal() {
-      const list = document.getElementById("modalList");
-      list.innerHTML = rows.map(row => {
-        const id = row.dataset.id;
-        const qty = state.cart[id] || 0;
+      document.getElementById("modalList").innerHTML = rows.map(row => {
+        const id = row.dataset.id, qty = state.cart[id] || 0;
         if (!qty) return "";
-        const name = row.dataset.name;
         const price = Number(row.dataset.price);
-        return `
-          <div class="cart-line">
-            <div>
-              <strong>${name}</strong><br>
-              <small style="color:var(--muted)">${qty} x ${price} TL = ${qty * price} TL</small>
-            </div>
-            <div class="qty-pill">
-              <button onclick="updateQty('${id}', -1)">&minus;</button>
-              <span>${qty}</span>
-              <button onclick="updateQty('${id}', 1)">+</button>
-            </div>
-          </div>`;
+        return `<div class="cart-line"><div><strong>${row.dataset.name}</strong><br><small style="color:var(--muted)">${qty} x ${price} TL = ${qty * price} TL</small></div><div class="qty-pill"><button onclick="updateQty('${id}', -1)">&minus;</button><span>${qty}</span><button onclick="updateQty('${id}', 1)">+</button></div></div>`;
       }).join("");
     }
 
-    function closeCart() {
-      document.getElementById("cartModal").classList.remove("open");
-    }
-
-    document.getElementById("openCartBtn").onclick = () => {
-      document.getElementById("cartModal").classList.add("open");
-    };
-
+    function closeCart() { document.getElementById("cartModal").classList.remove("open"); }
+    document.getElementById("openCartBtn").onclick = () => document.getElementById("cartModal").classList.add("open");
     document.getElementById("clearCartBtn").onclick = () => {
-      if (confirm("Sepetteki tüm ürünleri temizlemek istiyor musunuz?")) {
-        state.cart = {};
-        render();
-      }
+      if (confirm("Sepetteki tüm ürünleri temizlemek istiyor musunuz?")) { state.cart = {}; render(); }
     };
 
-    // Mod geçiş dinleyicileri
     document.querySelectorAll(".mode-btn").forEach(btn => {
-      btn.onclick = () => {
-        state.mode = btn.dataset.mode;
-        applyModeUI();
-        render();
-      };
+      btn.onclick = () => { state.mode = btn.dataset.mode; applyModeUI(); render(); };
     });
 
-    // Ödeme seçimi dinleyicisi
     document.querySelectorAll("#payRow .pay-btn").forEach(btn => {
       btn.onclick = () => {
         state.payMethod = btn.dataset.pay;
@@ -1179,15 +455,9 @@
       };
     });
 
-    // Input değerlerini anlık hafızaya kaydet
     const bindInput = (id, key, extraFn) => {
-      document.getElementById(id).oninput = (e) => {
-        state[key] = e.target.value;
-        saveState();
-        if (extraFn) extraFn();
-      };
+      document.getElementById(id).oninput = (e) => { state[key] = e.target.value; saveState(); if (extraFn) extraFn(); };
     };
-
     bindInput("tableInput", "table");
     bindInput("pickupNameInput", "pickupName");
     bindInput("pickupTimeInput", "pickupTime");
@@ -1196,13 +466,11 @@
     bindInput("noteInput", "note");
     bindInput("loyaltyIdInput", "loyaltyId", renderLoyalty);
 
-    // WhatsApp Sipariş Gönderimi
     document.getElementById("waSendBtn").onclick = () => {
       let total = 0;
       const lines = [];
       rows.forEach(row => {
-        const id = row.dataset.id;
-        const qty = state.cart[id] || 0;
+        const id = row.dataset.id, qty = state.cart[id] || 0;
         if (qty > 0) {
           const sub = Number(row.dataset.price) * qty;
           total += sub;
@@ -1216,110 +484,52 @@
 
       if (state.mode === "masa") {
         const table = state.table.trim();
-        if (!table) {
-          alert("Lütfen masa numaranızı yazın (Örn: Masa 4).");
-          document.getElementById("tableInput").focus();
-          return;
-        }
-        header = "*LINGUINE • MASA SİPARİŞİ*";
-        details = `*Masa No:* ${table}`;
+        if (!table) { alert("Lütfen masa numaranızı yazın (Örn: Masa 4)."); return; }
+        details = "*Masa No:* " + table;
       } else if (state.mode === "gelal") {
         const name = state.pickupName.trim();
-        if (!name) {
-          alert("Lütfen adınızı ve soyadınızı yazın.");
-          document.getElementById("pickupNameInput").focus();
-          return;
-        }
+        if (!name) { alert("Lütfen adınızı ve soyadınızı yazın."); return; }
         header = "*LINGUINE • GEL-AL SİPARİŞİ*";
-        details = `*Müşteri:* ${name}`;
-        if (state.pickupTime.trim()) details += `
-*Teslim Alma:* ${state.pickupTime.trim()}`;
-      } else if (state.mode === "eve") {
-        const lid = state.loyaltyId.trim();
-        const dname = state.delivName.trim();
-        const addr = state.address.trim();
-
-        if (!lid) {
-          alert("Lütfen Üye Sadakat Numaranızı (telefon veya üye kodu) girin.");
-          document.getElementById("loyaltyIdInput").focus();
-          return;
-        }
-        if (!dname || !addr) {
-          alert("Lütfen adınızı ve açık teslimat adresinizi eksiksiz girin.");
-          return;
-        }
-
+        details = "*Müşteri:* " + name;
+        if (state.pickupTime.trim()) details += NL + "*Teslim Alma:* " + state.pickupTime.trim();
+      } else {
+        const lid = state.loyaltyId.trim(), dname = state.delivName.trim(), addr = state.address.trim();
+        if (!lid) { alert("Lütfen Üye Sadakat Numaranızı girin."); return; }
+        if (!dname || !addr) { alert("Lütfen adınızı ve teslimat adresinizi girin."); return; }
         const currentStamp = (Number(state.loyaltyCount) || 0) + 1;
         const isFreeReward = currentStamp >= 10;
-
         header = "*LINGUINE • EVE TESLİMAT SİPARİŞİ*";
-        details = `*Üye Sadakat No:* ${lid} (${isFreeReward ? "10/10 - ÜCRETSİZ MAKARNA HAKKI!" : `${currentStamp}/10 Damga`})`;
-        details += `
-*Müşteri:* ${dname}`;
-        details += `
-*Adres:* ${addr}`;
-        details += `
-*Ödeme:* ${state.payMethod}`;
-        if (isFreeReward) {
-          details += `
-*SADAKAT ÖDÜLÜ:* 10. sipariş hediyesi 1 İmza Makarna ücretsiz uygulanacak.`;
-        }
-
-        // Sipariş gönderildiğinde damga sayacını güncelle
+        details = `*Üye Sadakat No:* ${lid} (${isFreeReward ? "10/10 - ÜCRETSİZ MAKARNA HAKKI!" : currentStamp + "/10 Damga"})`;
+        details += NL + "*Müşteri:* " + dname;
+        details += NL + "*Adres:* " + addr;
+        details += NL + "*Ödeme:* " + state.payMethod;
+        if (isFreeReward) details += NL + "*SADAKAT ÖDÜLÜ:* 10. sipariş hediyesi 1 İmza Makarna ücretsiz uygulanacak.";
         state.loyaltyCount = isFreeReward ? 0 : currentStamp;
         saveState();
         renderLoyalty();
       }
 
-      let msg = `${header}
-
-${lines.join("
-")}
-
-*Ara Toplam:* ${total} TL
-${details}`;
-      if (state.note.trim()) msg += `
-*Sipariş Notu:* ${state.note.trim()}`;
-
-      window.open(`https://wa.me/${WHATSAPP_NO}?text=${encodeURIComponent(msg)}`, "_blank");
+      let msg = header + NL + NL + lines.join(NL) + NL + NL + "*Ara Toplam:* " + total + " TL" + NL + details;
+      if (state.note.trim()) msg += NL + "*Sipariş Notu:* " + state.note.trim();
+      window.open("https://wa.me/" + WHATSAPP_NO + "?text=" + encodeURIComponent(msg), "_blank");
     };
 
-    // Arama filtresi
     document.getElementById("searchToggle").onclick = () => {
       const wrap = document.getElementById("searchWrap");
       wrap.classList.toggle("active");
-      if (wrap.classList.contains("active")) {
-        document.getElementById("searchInput").focus();
-      } else {
-        document.getElementById("searchInput").value = "";
-        rows.forEach(r => r.style.display = "flex");
-      }
+      if (wrap.classList.contains("active")) document.getElementById("searchInput").focus();
+      else { document.getElementById("searchInput").value = ""; rows.forEach(r => r.style.display = "flex"); }
     };
-
     document.getElementById("searchInput").oninput = (e) => {
       const q = e.target.value.toLowerCase().trim();
-      rows.forEach(r => {
-        const text = r.innerText.toLowerCase();
-        r.style.display = text.includes(q) ? "flex" : "none";
-      });
+      rows.forEach(r => { r.style.display = r.innerText.toLowerCase().includes(q) ? "flex" : "none"; });
     };
-
-    // Paylaş butonu
     document.getElementById("shareBtn").onclick = () => {
-      if (navigator.share) {
-        navigator.share({ title: "Linguine • Dijital Menü", url: window.location.href });
-      } else {
-        navigator.clipboard?.writeText(window.location.href);
-        alert("Menü bağlantısı kopyalandı!");
-      }
+      if (navigator.share) navigator.share({ title: "Linguine • Dijital Menü", url: window.location.href });
+      else { navigator.clipboard?.writeText(window.location.href); alert("Menü bağlantısı kopyalandı!"); }
     };
-
-    // Kategori sekme vurgusu
     document.querySelectorAll(".tab-link").forEach(link => {
-      link.onclick = () => {
-        document.querySelectorAll(".tab-link").forEach(l => l.classList.remove("active"));
-        link.classList.add("active");
-      };
+      link.onclick = () => { document.querySelectorAll(".tab-link").forEach(l => l.classList.remove("active")); link.classList.add("active"); };
     });
 
     hydrateInputs();

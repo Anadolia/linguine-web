@@ -430,7 +430,7 @@
   <script>
     const WHATSAPP_NO = "905542016055";
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzdl81iwmRz1fpVh7BbgqP5vC9IltXtOg8aXVTiwVGzI2XKfJZA6TlsNgqYw_UYNR-7/exec";
-    const STORAGE_KEY = "linguine_state_v5";
+    const STORAGE_KEY = "linguine_state_v6";
     const NL = "\n";
 
     let remoteLoyaltyMap = {};
@@ -481,6 +481,31 @@
       const localCount = Number((state.loyaltyByPhone && state.loyaltyByPhone[norm]) || 0);
       const remoteCount = Number(remoteLoyaltyMap[norm] || 0);
       return Math.max(localCount, remoteCount);
+    }
+
+    // 11 siparişlik tam döngü hesabı:
+    // 0..9 tamamlanan sipariş -> 0/10 .. 9/10 damga birikir
+    // 10 tamamlanan sipariş -> 10/10 tamamlandı, 11. sipariş HEDİYE!
+    // 11 tamamlanan sipariş (11. hediye siparişi verildikten sonra) -> 11 % 11 = 0 -> Sayaç sıfırlanır (0/10)!
+    // 12. sipariş verildiğinde -> 1 / 10 (Hediyeye 9 sipariş kaldı)
+    function getLoyaltyCycleState(rawPhone) {
+      const totalCompleted = getCompletedOrdersForPhone(rawPhone);
+      const posInCycle = totalCompleted % 11; // 0..10 arası değer alır
+      const isRewardUnlocked = (posInCycle === 10);
+      const stampsFilled = posInCycle; // 0'dan 10'a kadar
+      const nextOrderInCycle = isRewardUnlocked ? 11 : (stampsFilled + 1); // 1..11 arası
+      const remainingAfterNext = isRewardUnlocked ? 0 : (10 - nextOrderInCycle);
+      const remainingBeforeNext = isRewardUnlocked ? 0 : (10 - stampsFilled);
+
+      return {
+        totalCompleted,
+        posInCycle,
+        isRewardUnlocked,
+        stampsFilled,
+        nextOrderInCycle,
+        remainingAfterNext,
+        remainingBeforeNext
+      };
     }
 
     function getSavedNameForPhone(rawPhone) {
@@ -741,11 +766,12 @@
     }
 
     function renderLoyalty() {
-      const completed = getCompletedOrdersForPhone(state.phone);
-      const isRewardUnlocked = completed > 0 && (completed % 10 === 0) && (completed !== Number(state.lastRedeemedAt || -1));
-      const stampsFilled = isRewardUnlocked ? 10 : (completed % 10);
+      const cycle = getLoyaltyCycleState(state.phone);
+      const { totalCompleted, isRewardUnlocked, stampsFilled, nextOrderInCycle, remainingBeforeNext } = cycle;
 
-      document.getElementById("loyaltyCounterText").textContent = isRewardUnlocked ? "10/10 • Hediye Aktif!" : stampsFilled + " / 10";
+      document.getElementById("loyaltyCounterText").textContent = isRewardUnlocked
+        ? "10/10 • Hediye Aktif!"
+        : `${stampsFilled} / 10`;
 
       let html = "";
       for (let i = 1; i <= 11; i++) {
@@ -761,15 +787,14 @@
       const normPhone = normalizePhone(state.phone);
       const knownName = getSavedNameForPhone(normPhone);
       const greeting = knownName ? `Hoş geldiniz ${escapeHtml(knownName)}! ` : "";
+      const resetNote = (totalCompleted >= 11 && stampsFilled === 0) ? " (Önceki hediye sonrası yeni kart başladı)" : "";
 
       if (normPhone && normPhone.length >= 10) {
         liveBox.classList.add("show");
         if (isRewardUnlocked) {
-          liveBox.innerHTML = `<strong style="color:var(--green)">&#127881; ${greeting}Sadakat Durumunuz: 10 / 10 Tamamlandı!</strong><br>Bu <strong>11. siparişinizde</strong> sepetteki 1 İmza Makarna ücretsiz uygulanıyor.`;
+          liveBox.innerHTML = `<strong style="color:var(--green)">&#127881; ${greeting}Sadakat Durumunuz: 10 / 10 Tamamlandı!</strong><br>Bu <strong>11. siparişinizde</strong> sepetteki 1 İmza Makarna ücretsiz uygulanıyor (sonraki siparişte kart sıfırlanır).`;
         } else {
-          const nextOrderNum = stampsFilled + 1;
-          const remaining = 10 - stampsFilled;
-          liveBox.innerHTML = `<strong style="color:var(--bordo)">&#127837; ${greeting}Kayıtlı Puanınız: ${stampsFilled} / 10</strong><br>Bu <strong>${nextOrderNum}. siparişiniz</strong> olacak (11. siparişteki hediye menüye ${remaining} sipariş kaldı).`;
+          liveBox.innerHTML = `<strong style="color:var(--bordo)">&#127837; ${greeting}Kayıtlı Puanınız: ${stampsFilled} / 10${resetNote}</strong><br>Bu yeni döngüdeki <strong>${nextOrderInCycle}. siparişiniz</strong> olacak (11. siparişteki hediye menüye <strong>${remainingBeforeNext} sipariş</strong> kaldı).`;
         }
       } else {
         liveBox.classList.remove("show");
@@ -779,9 +804,8 @@
         subText.innerHTML = `<strong style="color:var(--green)">Tebrikler! 10 siparişi tamamladınız. Bu (11.) siparişinizde 1 İmza Makarna ÜCRETSİZ!</strong>`;
         rewardBox.style.display = "block";
       } else {
-        const remaining = 10 - stampsFilled;
         subText.textContent = normPhone
-          ? `${knownName ? knownName + " • " : ""}Mevcut Puan: ${stampsFilled}/10 • Hediye menüye ${remaining} sipariş kaldı.`
+          ? `${knownName ? knownName + " • " : ""}Mevcut Puan: ${stampsFilled}/10${resetNote} • Hediye menüye ${remainingBeforeNext} sipariş kaldı.`
           : "Eve teslimat siparişlerinizde telefon numaranız sadakat kimliğiniz olarak kullanılır (10 sipariş sonrası 11. siparişte 1 menü ücretsiz).";
         rewardBox.style.display = "none";
       }
@@ -808,13 +832,12 @@
         }
       });
 
-      const completed = getCompletedOrdersForPhone(state.phone);
-      const isRewardUnlocked = completed > 0 && (completed % 10 === 0) && (completed !== Number(state.lastRedeemedAt || -1));
-      const isRewardApplicable = state.mode === "eve" && isRewardUnlocked && highestMainPrice > 0;
+      const cycle = getLoyaltyCycleState(state.phone);
+      const isRewardApplicable = state.mode === "eve" && cycle.isRewardUnlocked && highestMainPrice > 0;
       const discount = isRewardApplicable ? highestMainPrice : 0;
       const finalTotal = Math.max(0, subtotal - discount);
 
-      return { count, subtotal, discount, finalTotal, highestMainName, isRewardApplicable, completed };
+      return { count, subtotal, discount, finalTotal, highestMainName, isRewardApplicable, cycle };
     }
 
     function render() {
@@ -991,22 +1014,31 @@
           return;
         }
 
-        const prevCompleted = getCompletedOrdersForPhone(normPhone);
+        const cycle = getLoyaltyCycleState(normPhone);
         const isEleventhFree = calc.isRewardApplicable;
 
         header = "*LINGUINE • EVE TESLİMAT SİPARİŞİ*";
-        if (isEleventhFree) {
-          priceBlock = `*Ara Toplam:* ${calc.subtotal} TL` + NL +
-                       `*11. Sipariş Hediyesi (1x ${calc.highestMainName}):* -${calc.discount} TL` + NL +
-                       `*Ödenecek Net Tutar:* ${calc.finalTotal} TL`;
-          details = `*Telefon (Sadakat No):* ${normPhone}` + NL +
-                    `*Sadakat Puanı:* 11. SİPARİŞ HEDİYESİ KULLANILDI (1 Menü Ücretsiz!)`;
-          state.lastRedeemedAt = prevCompleted;
+        if (cycle.isRewardUnlocked) {
+          if (isEleventhFree) {
+            priceBlock = `*Ara Toplam:* ${calc.subtotal} TL` + NL +
+                         `*11. Sipariş Hediyesi (1x ${calc.highestMainName}):* -${calc.discount} TL` + NL +
+                         `*Ödenecek Net Tutar:* ${calc.finalTotal} TL`;
+            details = `*Telefon (Sadakat No):* ${normPhone}` + NL +
+                      `*Sadakat Puanı:* 11. SİPARİŞ HEDİYESİ KULLANILDI (1 Menü Ücretsiz! Yeni siparişle kart 0/10 olarak sıfırlanır)`;
+          } else {
+            // 10/10 doluydu ama sepette ana yemek yoktu; 11. sipariş yine döngüyü tamamlar ve sayaç sıfırlanır
+            details = `*Telefon (Sadakat No):* ${normPhone}` + NL +
+                      `*Sadakat Puanı:* 11. Sipariş Tamamlandı (Kart sıfırlandı: 0 / 10 • Yeni hediyeye 10 sipariş kaldı)`;
+          }
         } else {
-          const newDisplayCount = (prevCompleted % 10) + 1;
-          const leftToReward = 10 - newDisplayCount;
+          // 1..10 arası siparişler (12. sipariş yeni döngüde 1/10 olur ve hediyeye 9 sipariş kaldı der)
+          const newStampCount = cycle.nextOrderInCycle; // 1..10
+          const leftToReward = 10 - newStampCount;
+          const statusSuffix = leftToReward === 0
+            ? "10 / 10 TAMAMLANDI! Bir sonraki (11.) siparişinizde 1 Menü ÜCRETSİZ!"
+            : `${newStampCount} / 10 (Ücretsiz menüye ${leftToReward} sipariş kaldı)`;
           details = `*Telefon (Sadakat No):* ${normPhone}` + NL +
-                    `*Sadakat Puanı:* ${newDisplayCount} / 10 (Ücretsiz menüye ${leftToReward} sipariş kaldı)`;
+                    `*Sadakat Puanı:* ${statusSuffix}`;
         }
 
         details += NL + "*Müşteri:* " + dname;
@@ -1020,7 +1052,7 @@
         sheetPayload.name = dname;
         sheetPayload.location = state.locationUrl ? `${addr} | Konum: ${state.locationUrl}` : addr;
 
-        const nextTotal = prevCompleted + 1;
+        const nextTotal = cycle.totalCompleted + 1;
         if (!state.loyaltyByPhone) state.loyaltyByPhone = {};
         if (!state.namesByPhone) state.namesByPhone = {};
         if (!state.addressesByPhone) state.addressesByPhone = {};

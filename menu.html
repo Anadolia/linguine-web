@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Linguine • QR Menü & Sipariş</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,7 +12,7 @@
       --bg: #F6F2E9;
       --surface: #FDFBF7;
       --ink: #1E1D1B;
-      --muted: #66615B;
+      --muted: #5C5751;
       --bordo: #6E1F1A;
       --bordo-soft: rgba(110, 31, 26, 0.08);
       --border: #E5DEC9;
@@ -21,6 +21,9 @@
       --warn-bg: #FFF5E6;
       --warn-border: #E6A100;
       --warn-ink: #7A4F00;
+      --err-bg: #FDECEA;
+      --err-border: #D93025;
+      --err-ink: #991B1B;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -28,9 +31,22 @@
     body { background: var(--bg); color: var(--ink); font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; padding-bottom: 105px; line-height: 1.4; }
     .app-shell { max-width: 640px; margin: 0 auto; background: var(--bg); min-height: 100vh; }
 
-    /* Kapalı Saat Uyarısı */
+    /* Odak görünürlüğü (Erişilebilirlik) */
+    button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+      outline: 2.5px solid var(--bordo);
+      outline-offset: 2px;
+    }
+
+    /* Üst Durum Şeritleri */
     .closed-banner { display: none; background: var(--warn-bg); border-bottom: 1px solid var(--warn-border); color: var(--warn-ink); padding: 10px 16px; font-size: 12.5px; font-weight: 700; text-align: center; }
     .closed-banner.show { display: block; }
+
+    .sync-banner { display: none; padding: 9px 14px; font-size: 12px; font-weight: 700; text-align: center; border-bottom: 1px solid var(--border); }
+    .sync-banner.loading { display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--surface); color: var(--muted); }
+    .sync-banner.fallback { display: block; background: var(--warn-bg); border-bottom-color: var(--warn-border); color: var(--warn-ink); }
+    .sync-banner.error { display: block; background: var(--err-bg); border-bottom-color: var(--err-border); color: var(--err-ink); }
+    .spinner { width: 14px; height: 14px; border: 2px solid var(--border); border-top-color: var(--bordo); border-radius: 50%; animation: spin 0.7s linear infinite; flex-shrink: 0; }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
     /* Üst Kapak */
     .hero-wrap { position: relative; width: 100%; height: 205px; background: #2C1810; overflow: hidden; }
@@ -86,7 +102,7 @@
     .tab-link.active { color: var(--ink); border-bottom-color: var(--bordo); }
 
     /* Menü Bölümleri ve Ürün Satırları */
-    .menu-section { padding: 20px 16px 6px; scroll-margin-top: 52px; }
+    .menu-section { padding: 20px 16px 6px; scroll-margin-top: 52px; content-visibility: auto; contain-intrinsic-size: 360px; }
     .section-heading { font-size: 18px; font-weight: 800; margin-bottom: 14px; }
     .section-heading span { font-weight: 500; color: var(--muted); font-size: 14px; }
     .product-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--border); }
@@ -100,18 +116,22 @@
     .product-desc.clamped { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .read-more-btn { background: none; border: none; color: var(--bordo); font-family: inherit; font-size: 12px; font-weight: 700; padding: 2px 0; margin-top: 2px; cursor: pointer; display: inline-block; }
 
-    .action-price-row { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+    .action-price-row { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; flex-wrap: wrap; }
     .plus-btn { background: var(--ink); color: var(--bg); border: none; border-radius: 10px; width: 44px; height: 32px; font-size: 20px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
     .qty-pill { display: inline-flex; align-items: center; background: var(--bordo); color: var(--bg); border-radius: 10px; height: 32px; overflow: hidden; }
     .qty-pill button { background: transparent; border: none; color: var(--bg); width: 32px; height: 32px; font-size: 17px; font-weight: 700; cursor: pointer; }
+    .qty-pill button:disabled { opacity: 0.35; cursor: not-allowed; }
     .qty-pill span { min-width: 22px; text-align: center; font-size: 13.5px; font-weight: 700; }
     .product-price { font-size: 15px; font-weight: 800; }
+    .max-qty-hint { font-size: 11px; color: var(--warn-ink); font-weight: 700; }
     .product-tag { font-size: 12px; font-weight: 600; color: var(--bordo); }
 
-    /* Tıklanabilir Ürün Görseli */
+    /* Tıklanabilir Ürün Görseli & Skeleton */
     .product-right { width: 104px; height: 104px; border-radius: 14px; overflow: hidden; flex-shrink: 0; background: var(--surface); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; position: relative; }
     .product-right.zoomable { cursor: zoom-in; }
-    .product-right img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .product-right img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity 0.2s ease; }
+    .product-right.img-loading { background: linear-gradient(90deg, #EFE9DC 25%, #F8F4EC 50%, #EFE9DC 75%); background-size: 200% 100%; animation: shimmer 1.2s infinite; }
+    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
     .zoom-hint { position: absolute; bottom: 5px; right: 5px; background: rgba(30,29,27,0.68); color: #fff; font-size: 10px; padding: 2px 5px; border-radius: 6px; pointer-events: none; }
     .placeholder-icon { font-size: 28px; opacity: 0.75; }
 
@@ -124,7 +144,7 @@
     /* Sipariş Özeti Modalı */
     .modal-bg { position: fixed; inset: 0; background: rgba(30, 29, 27, 0.62); z-index: 50; display: none; align-items: flex-end; justify-content: center; }
     .modal-bg.open { display: flex; }
-    .modal-box { background: var(--bg); width: 100%; max-width: 640px; border-radius: 22px 22px 0 0; padding: 20px 18px 28px; max-height: 90dvh; overflow-y: auto; }
+    .modal-box { background: var(--bg); width: 100%; max-width: 640px; border-radius: 22px 22px 0 0; padding: 20px 18px 28px; max-height: 92dvh; overflow-y: auto; }
     .modal-top { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--border); }
     .modal-top h3 { font-size: 18px; font-weight: 800; }
     .modal-top-actions { display: flex; align-items: center; gap: 8px; }
@@ -138,9 +158,13 @@
     .summary-line.final { border-top: 1px solid var(--border); padding-top: 7px; margin-top: 6px; margin-bottom: 0; font-size: 15.5px; font-weight: 800; }
 
     .field-label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 12px 0 5px; }
-    .field-input, .field-textarea { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); font-family: inherit; font-size: 14px; color: var(--ink); }
+    .field-input, .field-textarea { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); font-family: inherit; font-size: 14px; color: var(--ink); transition: border-color 0.15s ease, box-shadow 0.15s ease; }
     .field-input[readonly] { background: var(--bordo-soft); color: var(--bordo); font-weight: 700; border-color: var(--bordo); }
-    .field-textarea { resize: vertical; min-height: 64px; }
+    .field-textarea { resize: vertical; min-height: 68px; }
+    .field-textarea.highlight-required { border: 2px solid var(--err-border); background: #FFFDFC; box-shadow: 0 0 0 3px rgba(217, 48, 37, 0.15); }
+    .addr-denied-note { display: none; margin-top: 6px; padding: 8px 10px; border-radius: 10px; background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-ink); font-size: 12px; font-weight: 700; }
+    .addr-denied-note.show { display: block; }
+
     .pay-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
     .pay-btn { padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); font-family: inherit; font-size: 13px; font-weight: 700; color: var(--ink); cursor: pointer; }
     .pay-btn.active { border-color: var(--bordo); background: var(--bordo-soft); color: var(--bordo); }
@@ -154,6 +178,10 @@
     .loc-status a { color: var(--bordo); font-weight: 700; text-decoration: underline; }
     .loc-clear { background: none; border: none; color: var(--muted); font-size: 11.5px; font-weight: 700; cursor: pointer; text-decoration: underline; }
 
+    /* KVKK & Cihaz İçi Saklama Bildirimi */
+    .privacy-note { margin-top: 10px; padding: 9px 11px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); font-size: 11.5px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .forget-device-btn { background: none; border: 1px solid var(--border); color: var(--bordo); font-family: inherit; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 7px; cursor: pointer; white-space: nowrap; }
+
     /* Canlı Sadakat & Uyarı Kutuları */
     .live-loyalty-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-top: 8px; font-size: 12.5px; display: none; }
     .live-loyalty-box.show { display: block; }
@@ -162,11 +190,17 @@
     .min-order-warn { background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-ink); padding: 10px 12px; border-radius: 12px; font-size: 12.5px; font-weight: 700; margin-bottom: 10px; display: none; }
     .min-order-warn.show { display: block; }
 
-    /* WhatsApp Aktarım Sonrası Güvenli Temizleme Kartı */
-    .post-send-box { display: none; background: var(--green-soft); border: 1px solid var(--green); color: var(--ink); padding: 12px; border-radius: 12px; font-size: 12.5px; margin-top: 12px; }
+    /* WhatsApp Aktarım Sonrası Sipariş Kayıt Durumu & Sepet Koruma Kartı */
+    .post-send-box { display: none; background: var(--surface); border: 1.5px solid var(--green); color: var(--ink); padding: 12px; border-radius: 12px; font-size: 12.5px; margin-top: 12px; }
     .post-send-box.show { display: block; }
-    .post-send-actions { display: flex; gap: 8px; margin-top: 8px; }
+    .sync-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 8px; font-size: 11.5px; font-weight: 700; margin-top: 6px; }
+    .sync-pill.pending { background: var(--warn-bg); color: var(--warn-ink); border: 1px solid var(--warn-border); }
+    .sync-pill.ok { background: var(--green-soft); color: var(--green); border: 1px solid var(--green); }
+    .sync-pill.err { background: var(--err-bg); color: var(--err-ink); border: 1px solid var(--err-border); }
+    .post-send-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .btn-clear-after { background: var(--green); color: #fff; border: none; border-radius: 8px; padding: 8px 12px; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-retry-sync { background: var(--bordo); color: #fff; border: none; border-radius: 8px; padding: 8px 12px; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; display: none; }
+    .btn-retry-sync.show { display: inline-block; }
 
     .wa-submit { width: 100%; background: var(--green); color: #fff; border: none; border-radius: 14px; padding: 15px; font-size: 15.5px; font-weight: 700; margin-top: 16px; cursor: pointer; }
     .wa-submit:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -180,12 +214,36 @@
     .lightbox-title { font-size: 18px; font-weight: 800; margin-bottom: 6px; }
     .lightbox-desc { font-size: 13.5px; color: var(--muted); }
     .lightbox-close { position: absolute; top: 12px; right: 12px; width: 38px; height: 38px; border-radius: 50%; border: none; background: rgba(30,29,27,0.75); color: #fff; font-size: 22px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+    /* İŞLETME KONTROL EKRANI & ANALİTİK PANELİ (?admin=1 veya sağ üst kilit butonu) */
+    .admin-bg { position: fixed; inset: 0; background: rgba(20, 19, 18, 0.72); z-index: 90; display: none; align-items: center; justify-content: center; padding: 14px; }
+    .admin-bg.open { display: flex; }
+    .admin-panel { background: var(--bg); width: 100%; max-width: 640px; max-height: 92dvh; overflow-y: auto; border-radius: 20px; padding: 18px; border: 1px solid var(--border); }
+    .admin-kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 12px 0; }
+    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+    .kpi-card small { display: block; font-size: 11px; color: var(--muted); font-weight: 600; }
+    .kpi-card strong { font-size: 17px; font-weight: 800; color: var(--bordo); }
+    .admin-tabs { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; }
+    .admin-tab { border: 1px solid var(--border); background: var(--surface); color: var(--ink); font-family: inherit; font-size: 12px; font-weight: 700; padding: 7px 11px; border-radius: 10px; cursor: pointer; white-space: nowrap; }
+    .admin-tab.active { background: var(--bordo); color: var(--bg); border-color: var(--bordo); }
+    .order-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; margin-bottom: 8px; font-size: 12.5px; }
+    .order-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 5px; }
+    .status-select { padding: 5px 8px; border-radius: 8px; border: 1px solid var(--bordo); background: var(--bg); font-family: inherit; font-size: 12px; font-weight: 700; color: var(--ink); }
+    .stat-table { width: 100%; border-collapse: collapse; font-size: 12.5px; background: var(--surface); border-radius: 12px; overflow: hidden; }
+    .stat-table th, .stat-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    .stat-table th { background: var(--bordo-soft); color: var(--bordo); font-weight: 800; }
   </style>
 </head>
 <body>
   <div class="app-shell">
+    <!-- Menü Senkronizasyon / Çevrimdışı Durum Şeridi -->
+    <div class="sync-banner loading" id="syncBanner" role="status" aria-live="polite">
+      <span class="spinner" aria-hidden="true"></span>
+      <span id="syncBannerText">Güncel menü ve fiyatlar yükleniyor...</span>
+    </div>
+
     <!-- Çalışma Saati Dışı Uyarısı -->
-    <div class="closed-banner" id="closedBanner">
+    <div class="closed-banner" id="closedBanner" role="alert">
       &#9200; Şu an çalışma saatlerimiz (10:00 – 22:00) dışındayız. Sipariş alımı kapalıdır.
     </div>
 
@@ -196,8 +254,9 @@
       <div class="hero-top-bar">
         <a href="/" class="circle-btn" aria-label="Ana Sayfa">&lsaquo;</a>
         <div class="hero-actions">
-          <button class="circle-btn" id="searchToggle" aria-label="Ara">&#9906;</button>
-          <button class="circle-btn" id="shareBtn" aria-label="Paylaş">&#8599;</button>
+          <button type="button" class="circle-btn" id="searchToggle" aria-label="Menüde Ara" aria-expanded="false">&#9906;</button>
+          <button type="button" class="circle-btn" id="shareBtn" aria-label="Menüyü Paylaş">&#8599;</button>
+          <button type="button" class="circle-btn" id="openAdminBtn" aria-label="İşletme Kontrol Ekranı" title="İşletme Paneli">&#9881;</button>
         </div>
       </div>
     </div>
@@ -212,9 +271,9 @@
       <div class="store-meta" id="storeMetaText">10:00 – 22:00 • İtalyan Makarna &amp; Sos Barı</div>
 
       <!-- 2'li Sipariş Seçimi -->
-      <div class="mode-switcher">
-        <button type="button" class="mode-btn active" data-mode="masa" id="btnModeMasaTop">Masadayım</button>
-        <button type="button" class="mode-btn" data-mode="eve" id="btnModeEveTop">Eve Teslimat</button>
+      <div class="mode-switcher" role="group" aria-label="Sipariş Türü">
+        <button type="button" class="mode-btn active" data-mode="masa" id="btnModeMasaTop" aria-pressed="true">Masadayım</button>
+        <button type="button" class="mode-btn" data-mode="eve" id="btnModeEveTop" aria-pressed="false">Eve Teslimat</button>
       </div>
 
       <div class="info-grid">
@@ -234,26 +293,26 @@
           <span class="loyalty-title">&#127837; Sadakat Kartı • 10 Onaylı Siparişe 11. Siparişte 1 Menü Ücretsiz</span>
           <span class="loyalty-count" id="loyaltyCounterText">0 / 10</span>
         </div>
-        <div class="stamps-row" id="stampsRow"></div>
+        <div class="stamps-row" id="stampsRow" aria-hidden="true"></div>
         <div class="loyalty-sub" id="loyaltySubText">Eve teslimat siparişleriniz işletme tarafından onaylandığında puanınız işlenir.</div>
       </div>
     </div>
 
     <!-- Arama Kutusu -->
     <div class="search-bar-wrap" id="searchWrap">
-      <input type="text" id="searchInput" class="search-input" placeholder="Menüde sos veya ürün ara (örn: Alfredo, Pesto, ipeksi)..." />
+      <input type="text" id="searchInput" class="search-input" aria-label="Menüde ürün veya sos ara" placeholder="Menüde sos veya ürün ara (örn: Alfredo, Pesto, ipeksi)..." />
     </div>
 
     <!-- Yapışkan Kategori Sekmeleri -->
-    <nav class="sticky-tabs" id="catTabs">
+    <nav class="sticky-tabs" id="catTabs" aria-label="Menü Kategorileri">
       <a href="#makarnalar" class="tab-link active">İmza Makarnalar</a>
       <a href="#ekstralar" class="tab-link">Ekstralar</a>
       <a href="#icecekler" class="tab-link">Soğuk İçecekler</a>
     </nav>
 
-    <div class="search-empty" id="searchEmpty">Aramanızla eşleşen ürün bulunamadı.</div>
+    <div class="search-empty" id="searchEmpty" role="status">Aramanızla eşleşen ürün bulunamadı.</div>
 
-    <!-- DİNAMİK MENÜ KONTEYNERLERİ -->
+    <!-- DİNAMİK MENÜ KONTEYNERLERİ (Varsayılan / Çevrimdışı Yedek Menü) -->
     <div id="menuContainer">
       <!-- İMZA MAKARNALAR -->
       <section class="menu-section" id="makarnalar">
@@ -268,9 +327,9 @@
             <div class="action-price-row"><div class="ctrl"></div><span class="product-price">210 TL</span></div>
             <div class="product-tag">&#9733; En Çok Tercih Edilen</div>
           </div>
-          <div class="product-right zoomable">
-            <img src="Linguine%20Alfredo.jpg" alt="Linguine Alfredo" onerror="this.parentElement.classList.remove('zoomable');this.parentElement.innerHTML='<span class=placeholder-icon>&#127837;</span>'">
-            <span class="zoom-hint">&#128269;</span>
+          <div class="product-right zoomable" tabindex="0" role="button" aria-label="Linguine Alfredo görselini büyüt">
+            <img src="Linguine%20Alfredo.jpg" alt="Linguine Alfredo" loading="lazy" decoding="async" onerror="handleImgError(this, '&#127837;')">
+            <span class="zoom-hint" aria-hidden="true">&#128269;</span>
           </div>
         </div>
 
@@ -283,9 +342,9 @@
             <div class="action-price-row"><div class="ctrl"></div><span class="product-price">195 TL</span></div>
             <div class="product-tag">&#127807; Taze Fesleğenli</div>
           </div>
-          <div class="product-right zoomable">
-            <img src="Linguine%20Pesto.jpg" alt="Linguine Pesto" onerror="this.parentElement.classList.remove('zoomable');this.parentElement.innerHTML='<span class=placeholder-icon>&#127837;</span>'">
-            <span class="zoom-hint">&#128269;</span>
+          <div class="product-right zoomable" tabindex="0" role="button" aria-label="Linguine Pesto görselini büyüt">
+            <img src="Linguine%20Pesto.jpg" alt="Linguine Pesto" loading="lazy" decoding="async" onerror="handleImgError(this, '&#127837;')">
+            <span class="zoom-hint" aria-hidden="true">&#128269;</span>
           </div>
         </div>
 
@@ -298,9 +357,9 @@
             <div class="action-price-row"><div class="ctrl"></div><span class="product-price">235 TL</span></div>
             <div class="product-tag">&#128293; Ağır Ateş Ragù</div>
           </div>
-          <div class="product-right zoomable">
-            <img src="Linguine%20Bolognese.jpg" alt="Linguine Bolognese" onerror="this.parentElement.classList.remove('zoomable');this.parentElement.innerHTML='<span class=placeholder-icon>&#127837;</span>'">
-            <span class="zoom-hint">&#128269;</span>
+          <div class="product-right zoomable" tabindex="0" role="button" aria-label="Linguine Bolognese görselini büyüt">
+            <img src="Linguine%20Bolognese.jpg" alt="Linguine Bolognese" loading="lazy" decoding="async" onerror="handleImgError(this, '&#127837;')">
+            <span class="zoom-hint" aria-hidden="true">&#128269;</span>
           </div>
         </div>
 
@@ -313,9 +372,9 @@
             <div class="action-price-row"><div class="ctrl"></div><span class="product-price">175 TL</span></div>
             <div class="product-tag">&#127798; Acı Severlere</div>
           </div>
-          <div class="product-right zoomable">
-            <img src="Linguine%20Arrabbiata.jpg" alt="Linguine Arrabbiata" onerror="this.parentElement.classList.remove('zoomable');this.parentElement.innerHTML='<span class=placeholder-icon>&#127837;</span>'">
-            <span class="zoom-hint">&#128269;</span>
+          <div class="product-right zoomable" tabindex="0" role="button" aria-label="Linguine Arrabbiata görselini büyüt">
+            <img src="Linguine%20Arrabbiata.jpg" alt="Linguine Arrabbiata" loading="lazy" decoding="async" onerror="handleImgError(this, '&#127837;')">
+            <span class="zoom-hint" aria-hidden="true">&#128269;</span>
           </div>
         </div>
       </section>
@@ -368,7 +427,7 @@
 
   <!-- Sabit Alt Sepet Çubuğu -->
   <div class="bottom-cart-bar">
-    <button class="cart-cta" id="openCartBtn" disabled>
+    <button type="button" class="cart-cta" id="openCartBtn" disabled>
       <span class="cart-badge" id="cartBadge">0</span>
       <span id="cartLabel">Sepetiniz Boş</span>
       <span id="cartTotal">0 TL</span>
@@ -376,22 +435,22 @@
   </div>
 
   <!-- Sipariş Özeti & Ödeme Ekranı -->
-  <div class="modal-bg" id="cartModal" onclick="if(event.target===this) closeCart()">
+  <div class="modal-bg" id="cartModal" role="dialog" aria-modal="true" aria-labelledby="cartModalTitle" onclick="if(event.target===this) closeCart()">
     <div class="modal-box">
       <div class="modal-top">
-        <h3>Sipariş Özeti</h3>
+        <h3 id="cartModalTitle">Sipariş Özeti</h3>
         <div class="modal-top-actions">
           <button type="button" class="clear-cart-btn" id="clearCartBtn">Sepeti Temizle</button>
-          <button type="button" class="modal-close" onclick="closeCart()">&times;</button>
+          <button type="button" class="modal-close" id="closeCartBtn" aria-label="Sipariş özetini kapat">&times;</button>
         </div>
       </div>
 
-      <div class="mode-switcher">
+      <div class="mode-switcher" role="group" aria-label="Modal Sipariş Türü">
         <button type="button" class="mode-btn active" data-mode="masa">Masadayım</button>
         <button type="button" class="mode-btn" data-mode="eve">Eve Teslimat</button>
       </div>
 
-      <div id="minOrderWarn" class="min-order-warn"></div>
+      <div id="minOrderWarn" class="min-order-warn" role="alert"></div>
       <div id="modalList"></div>
 
       <!-- Hesap Özeti Kutusu -->
@@ -399,31 +458,34 @@
 
       <!-- MASA ALANLARI -->
       <div id="fieldsMasa">
-        <label class="field-label" id="tableLabel">Masa Numaranız *</label>
+        <label class="field-label" id="tableLabel" for="tableInput">Masa Numaranız *</label>
         <input type="text" id="tableInput" class="field-input" placeholder="Örn: Masa 4" />
       </div>
 
       <!-- EVE TESLİMAT ALANLARI -->
       <div id="fieldsEve" style="display:none;">
-        <label class="field-label">Telefon Numaranız (Sadakat Kimliğiniz) *</label>
+        <label class="field-label" for="phoneInput">Telefon Numaranız (Sadakat Kimliğiniz) *</label>
         <input type="tel" id="phoneInput" class="field-input" inputmode="numeric" maxlength="14" placeholder="Örn: 0555 123 45 67" />
 
         <!-- Müşterinin Ödeme Ekranında Anlık Gördüğü Sadakat Durumu -->
-        <div id="liveLoyaltyBox" class="live-loyalty-box"></div>
+        <div id="liveLoyaltyBox" class="live-loyalty-box" role="status"></div>
 
-        <div id="rewardBox" class="reward-alert" style="display:none;">
+        <div id="rewardBox" class="reward-alert" style="display:none;" role="status">
           &#127881; 10 Onaylı Siparişi Tamamladınız! 11. Sipariş Hediyeniz Aktif: Sepetinizdeki 1 adet İmza Makarna ÜCRETSİZ düşüldü.
         </div>
 
-        <div id="rewardNoMainBox" class="reward-warn" style="display:none;">
+        <div id="rewardNoMainBox" class="reward-warn" style="display:none;" role="status">
           &#127837; 11. Sipariş Hediyeniz hazır! Ücretsiz menü hakkınızı kullanmak için sepetinize en az 1 adet <strong>İmza Makarna</strong> ekleyin.
         </div>
 
-        <label class="field-label">Adınız Soyadınız *</label>
+        <label class="field-label" for="delivNameInput">Adınız Soyadınız *</label>
         <input type="text" id="delivNameInput" class="field-input" placeholder="Örn: Ahmet Yılmaz" />
 
-        <label class="field-label">Açık Teslimat Adresi &amp; Tarif *</label>
+        <label class="field-label" for="addressInput">Açık Teslimat Adresi &amp; Tarif *</label>
         <textarea id="addressInput" class="field-textarea" placeholder="Mahalle, sokak, bina no, daire no ve kurye için yol tarifi..."></textarea>
+        <div class="addr-denied-note" id="addrDeniedNote" role="alert">
+          &#128205; Konum izni verilmediği için <strong>Açık Teslimat Adresi</strong> zorunludur. Lütfen mahalle, sokak, bina ve daire numaranızı eksiksiz yazın.
+        </div>
 
         <!-- Canlı Konum İşaretleme -->
         <button type="button" class="loc-btn" id="pinLocationBtn">&#128205; Canlı Konumumu İşaretle (Kurye İçin)</button>
@@ -433,19 +495,28 @@
         </div>
 
         <label class="field-label">Kapıda Ödeme Seçeneği</label>
-        <div class="pay-row" id="payRow">
+        <div class="pay-row" id="payRow" role="group" aria-label="Kapıda Ödeme Seçeneği">
           <button type="button" class="pay-btn active" data-pay="Kapıda Kredi/Banka Kartı">Kapıda Kart</button>
           <button type="button" class="pay-btn" data-pay="Kapıda Nakit">Kapıda Nakit</button>
         </div>
+
+        <!-- KVKK & Cihaz İçi Saklama Bilgilendirmesi -->
+        <div class="privacy-note">
+          <span>&#128274; Telefon, ad ve adres bilgileriniz sonraki siparişlerinizi hızlandırmak için <strong>yalnızca bu cihazda</strong> saklanır; sipariş sırasında işletme kaydına yalnızca onaylı sipariş için iletilir.</span>
+          <button type="button" class="forget-device-btn" id="forgetDeviceBtn">Cihazdan Sil</button>
+        </div>
       </div>
 
-      <label class="field-label">Sipariş Notu (Opsiyonel)</label>
+      <label class="field-label" for="noteInput">Sipariş Notu (Opsiyonel)</label>
       <input type="text" id="noteInput" class="field-input" placeholder="Örn: Acısı az olsun, çatal/peçete eklensin" />
 
-      <!-- WhatsApp'a aktarıldıktan sonra sepeti koruyan onay şeridi -->
-      <div class="post-send-box" id="postSendBox">
-        <strong>&#9989; Sipariş metni WhatsApp'a aktarıldı.</strong> WhatsApp üzerinden mesajı gönderdiyseniz sepetinizi temizleyebilirsiniz (gönderim tamamlanmadıysa ürünleriniz korunur).
+      <!-- WhatsApp'a aktarıldıktan sonra sipariş kayıt durumu & sepeti koruyan onay şeridi -->
+      <div class="post-send-box" id="postSendBox" role="status" aria-live="polite">
+        <div><strong>&#9989; Sipariş metni WhatsApp'a aktarıldı.</strong></div>
+        <div id="orderSyncStatusPill" class="sync-pill pending">&#8987; Sipariş kaydı Google E-Tablo'ya iletiliyor...</div>
+        <div style="margin-top:6px;font-size:12px;color:var(--muted);">Ağ kesintisi veya gönderim iptali ihtimaline karşı sepetiniz korunur. WhatsApp'tan mesajı gönderdiyseniz sepeti temizleyebilirsiniz.</div>
         <div class="post-send-actions">
+          <button type="button" class="btn-retry-sync" id="retrySyncBtn">Kaydı Tekrar Gönder</button>
           <button type="button" class="btn-clear-after" id="confirmClearAfterSendBtn">Gönderdim, Sepeti Temizle</button>
         </div>
       </div>
@@ -455,9 +526,9 @@
   </div>
 
   <!-- Görsel Büyütme Popup (Lightbox) -->
-  <div class="lightbox-bg" id="lightbox" onclick="if(event.target===this) closeLightbox()">
+  <div class="lightbox-bg" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lbTitle" onclick="if(event.target===this) closeLightbox()">
     <div class="lightbox-card">
-      <button type="button" class="lightbox-close" onclick="closeLightbox()">&times;</button>
+      <button type="button" class="lightbox-close" id="closeLightboxBtn" aria-label="Görseli kapat">&times;</button>
       <img id="lbImg" src="" alt="" />
       <div class="lightbox-info">
         <div class="lightbox-title" id="lbTitle"></div>
@@ -466,30 +537,85 @@
     </div>
   </div>
 
+  <!-- İŞLETME KONTROL EKRANI & RAPORLAMA MODALI -->
+  <div class="admin-bg" id="adminModal" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle" onclick="if(event.target===this) closeAdmin()">
+    <div class="admin-panel">
+      <div class="modal-top">
+        <h3 id="adminModalTitle">&#9881; Linguine İşletme Kontrol Ekranı</h3>
+        <button type="button" class="modal-close" id="closeAdminBtn" aria-label="İşletme panelini kapat">&times;</button>
+      </div>
+
+      <div id="adminLoginBox">
+        <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">Sipariş durumlarını yönetmek, günlük satış ve ürün performansını görmek için Google E-Tablo <strong>Ayarlar</strong> sekmesindeki 6 haneli <code>adminPinBilgi</code> kodunu girin.</p>
+        <input type="password" id="adminPinInput" class="field-input" inputmode="numeric" maxlength="12" placeholder="İşletme PIN Kodu" />
+        <button type="button" class="wa-submit" id="adminLoginBtn" style="margin-top:10px;">Panele Giriş Yap</button>
+      </div>
+
+      <div id="adminContentBox" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span id="adminDateLabel" style="font-size:12px;font-weight:700;color:var(--muted);"></span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="clear-cart-btn" id="adminRefreshBtn">&#8635; Yenile</button>
+            <button type="button" class="clear-cart-btn" id="adminPurgeKvkkBtn">KVKK Süresi Dolanları Sil</button>
+          </div>
+        </div>
+
+        <div class="admin-kpi-grid" id="adminKpiGrid"></div>
+
+        <div class="admin-tabs">
+          <button type="button" class="admin-tab active" data-atab="orders">Sipariş Yönetimi</button>
+          <button type="button" class="admin-tab" data-atab="products">Ürün Performansı</button>
+          <button type="button" class="admin-tab" data-atab="daily">Günlük Satış &amp; Sadakat</button>
+        </div>
+
+        <div id="atab-orders"></div>
+        <div id="atab-products" style="display:none;"></div>
+        <div id="atab-daily" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const WHATSAPP_NO = "905542016055";
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzdl81iwmRz1fpVh7BbgqP5vC9IltXtOg8aXVTiwVGzI2XKfJZA6TlsNgqYw_UYNR-7/exec";
-    const STORAGE_KEY = "linguine_state_v8";
+    const STORAGE_KEY = "linguine_state_v9";
+    const MENU_CACHE_KEY = "linguine_menu_cache_v9";
+    const CLIENT_ID_KEY = "linguine_client_id_v9";
     const NL = "\n";
 
-    // İşletme Kuralları (E-Tablo 'Ayarlar' sekmesinden dinamik güncellenebilir)
+    // İşletme Kuralları (E-Tablo 'Ayarlar' sekmesinden dinamik güncellenir)
     let CONFIG = {
       openHour: 10,
       closeHour: 22,
       minDeliveryAmount: 150,
       deliveryFee: 0,
-      freeDeliveryThreshold: 250
+      freeDeliveryThreshold: 250,
+      maxItemQty: 20,
+      dataRetentionDays: 180
     };
 
-    // URL'den masa parametresi kontrolü (?masa=4 veya ?table=4)
+    // Hız sınırı takibi için cihaz kimliği (kişisel veri içermez)
+    let clientId = "";
+    try {
+      clientId = localStorage.getItem(CLIENT_ID_KEY) || "";
+      if (!clientId) {
+        clientId = "c_" + Math.random().toString(36).slice(2, 12);
+        localStorage.setItem(CLIENT_ID_KEY, clientId);
+      }
+    } catch (e) { clientId = "c_anon"; }
+
+    // URL parametreleri (?masa=4 veya ?admin=1)
     const urlParams = new URLSearchParams(window.location.search);
     const qrMasaParam = (urlParams.get("masa") || urlParams.get("table") || "").trim();
+    const openAdminOnLoad = urlParams.get("admin") === "1";
 
-    let serverVerifiedCompletedCount = null; // Yalnızca aktif geçerli numaraya ait sunucu onaylı sayaç
+    let serverVerifiedCompletedCount = null;
     let activeProfilePhone = "";
-    let rewardPending = false; // Ad/adres alanlarının hangi numaraya ait olduğunu izler
+    let rewardPending = false;
     let loyaltyLookupTimer = null;
     let isSubmittingOrder = false;
+    let lastSubmittedPayload = null;
+    let lastFocusedElement = null;
 
     let state = {
       cart: {},
@@ -502,7 +628,6 @@
       locationCoords: "",
       payMethod: "Kapıda Kredi/Banka Kartı",
       note: "",
-      // Ad ve adres YALNIZCA müşterinin kendi cihazındaki localStorage'da saklanır (KVKK uyumlu)
       localProfiles: {}
     };
 
@@ -527,7 +652,6 @@
       return [...document.querySelectorAll(".product-row")];
     }
 
-    // Türkçe büyük/küçük harf duyarsız arama normalizasyonu (İPEKSİ -> ipeksi)
     function normalizeTr(str) {
       return String(str || "")
         .toLocaleLowerCase("tr-TR")
@@ -535,7 +659,6 @@
         .replace(/[\u0300-\u036f]/g, "");
     }
 
-    // Türkiye cep telefonu doğrulama: 05XXXXXXXXX formatında tam 11 hane olmalı
     function normalizePhone(raw) {
       let digits = String(raw || "").replace(/\D/g, "");
       if (digits.startsWith("90") && digits.length === 12) digits = "0" + digits.slice(2);
@@ -544,8 +667,7 @@
     }
 
     function isValidTrMobile(raw) {
-      const norm = normalizePhone(raw);
-      return /^05\d{9}$/.test(norm);
+      return /^05\d{9}$/.test(normalizePhone(raw));
     }
 
     function escapeHtml(str) {
@@ -557,15 +679,49 @@
         .replace(/'/g, "&#39;");
     }
 
-    function ensureImageExt(imgPath) {
+    // Görsel URL Güvenliği: javascript:, data:, dizin atlama (..) engellenir; yalnızca https:// veya güvenli yerel dosya adı kabul edilir
+    function sanitizeImageUrl(imgPath) {
       const clean = String(imgPath || "").trim();
       if (!clean) return "";
-      if (/^https?:\/\//i.test(clean)) return clean;
-      if (/\.(jpg|jpeg|png|webp|gif|avif)$/i.test(clean)) return encodeURI(clean);
-      return encodeURI(clean + ".jpg");
+      if (/^(javascript|data|vbscript|file):/i.test(clean)) return "";
+      if (/^https:\/\//i.test(clean)) {
+        try {
+          const parsed = new URL(clean);
+          if (parsed.protocol !== "https:") return "";
+          return parsed.href;
+        } catch (e) {
+          return "";
+        }
+      }
+      if (clean.includes("..") || clean.includes("/") || clean.includes("\\")) return "";
+      if (!/^[a-zA-Z0-9ğüşıöçĞÜŞİÖÇ _.-]+$/i.test(clean)) return "";
+      const withExt = /\.(jpg|jpeg|png|webp|gif|avif)$/i.test(clean) ? clean : (clean + ".jpg");
+      return encodeURI(withExt);
     }
 
-    // Çalışma saati kontrolü (Kapalı saatlerde sipariş gönderimi engellenir)
+    // Görsel yükleme hatasında şık kategori ikonuna geç
+    function handleImgError(imgEl, fallbackEmoji) {
+      const box = imgEl.parentElement;
+      if (!box) return;
+      box.classList.remove("zoomable", "img-loading");
+      box.removeAttribute("tabindex");
+      box.removeAttribute("role");
+      box.innerHTML = `<span class="placeholder-icon" aria-hidden="true">${fallbackEmoji || "&#127837;"}</span>`;
+    }
+
+    function setSyncBanner(type, text) {
+      const el = document.getElementById("syncBanner");
+      const txt = document.getElementById("syncBannerText");
+      if (!type) {
+        el.className = "sync-banner";
+        el.style.display = "none";
+        return;
+      }
+      el.style.display = "";
+      el.className = "sync-banner " + type;
+      txt.textContent = text;
+    }
+
     function isStoreOpenNow() {
       const now = new Date();
       const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: "Europe/Istanbul" }).format(now));
@@ -580,7 +736,6 @@
       return isOpen;
     }
 
-    // 11 siparişlik tam döngü hesabı (Sunucu onaylı sipariş sayısı üzerinden)
     function getLoyaltyCycleState() {
       if (serverVerifiedCompletedCount === null) {
         return {
@@ -593,31 +748,44 @@
         };
       }
       const totalCompleted = Number(serverVerifiedCompletedCount) || 0;
-      const posInCycle = totalCompleted % 11; // 0..10
+      const posInCycle = totalCompleted % 11;
       const isRewardUnlocked = (posInCycle === 10);
-      const stampsFilled = posInCycle; // 0..10
+      const stampsFilled = posInCycle;
       const nextOrderInCycle = isRewardUnlocked ? 11 : (stampsFilled + 1);
       const remainingBeforeNext = isRewardUnlocked ? 0 : (10 - stampsFilled);
 
-      return {
-        totalCompleted,
-        posInCycle,
-        isRewardUnlocked,
-        stampsFilled,
-        nextOrderInCycle,
-        remainingBeforeNext
-      };
+      return { totalCompleted, posInCycle, isRewardUnlocked, stampsFilled, nextOrderInCycle, remainingBeforeNext };
     }
 
-    // 1. E-Tablodan YALNIZCA herkese açık menü ve işletme ayarlarını çek
+    // 1. E-Tablodan güncel menü ve ayarları çek (Gerçek yükleniyor göstergesi + kesinti/önbellek açıklaması)
     async function syncPublicMenu() {
+      setSyncBanner("loading", "Güncel menü ve fiyatlar yükleniyor...");
+
+      // Önceden önbelleğe alınmış menü varsa hızlı ilk boyama için uygula
+      let usedCachedMenu = false;
+      try {
+        const cached = JSON.parse(localStorage.getItem(MENU_CACHE_KEY));
+        if (cached && Array.isArray(cached.menu) && cached.menu.length > 0) {
+          if (cached.config) CONFIG = { ...CONFIG, ...cached.config };
+          buildDynamicMenu(cached.menu);
+          usedCachedMenu = true;
+        }
+      } catch (e) {}
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 9000);
+
       try {
         const res = await fetch(SCRIPT_URL + "?action=menu&t=" + Date.now(), {
           method: "GET",
-          redirect: "follow"
+          redirect: "follow",
+          signal: controller.signal
         });
+        clearTimeout(timeoutId);
+
+        if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
-        if (!data || !data.ok) return;
+        if (!data || !data.ok) throw new Error((data && data.error) || "Geçersiz sunucu yanıtı");
 
         if (data.config && typeof data.config === "object") {
           CONFIG = { ...CONFIG, ...data.config };
@@ -628,14 +796,26 @@
 
         if (Array.isArray(data.menu) && data.menu.length > 0) {
           buildDynamicMenu(data.menu);
+          try {
+            localStorage.setItem(MENU_CACHE_KEY, JSON.stringify({ menu: data.menu, config: CONFIG, savedAt: Date.now() }));
+          } catch (e) {}
         }
+
+        setSyncBanner(null, "");
         render();
       } catch (err) {
-        console.warn("Menü senkronizasyonu bekleniyor:", err);
+        clearTimeout(timeoutId);
+        console.warn("Menü bağlantısı kesildi:", err);
+        if (usedCachedMenu) {
+          setSyncBanner("fallback", "⚠️ Sunucu bağlantısı kurulamadı. Cihazınızdaki son kayıtlı menü gösteriliyor; güncel fiyatlar WhatsApp onayında teyit edilir.");
+        } else {
+          setSyncBanner("fallback", "⚠️ Menü sunucusuna şu an ulaşılamıyor. Varsayılan menü gösteriliyor; stok ve fiyatlar WhatsApp onayında teyit edilir.");
+        }
+        render();
       }
     }
 
-    // 2. Tekil Müşteri Sadakat Puanı Sorgusu (Hata veya numara değişiminde önceki puanı sıfırlar)
+    // 2. Tekil Müşteri Sadakat Puanı Sorgusu (Hız sınırı ve bağlantı hata yönetimi dahil)
     async function fetchLoyaltyForSinglePhone(rawPhone) {
       if (!isValidTrMobile(rawPhone)) {
         serverVerifiedCompletedCount = null;
@@ -645,16 +825,22 @@
       }
       const norm = normalizePhone(rawPhone);
       try {
-        const res = await fetch(SCRIPT_URL + "?action=loyalty&phone=" + encodeURIComponent(norm) + "&t=" + Date.now(), {
-          method: "GET",
-          redirect: "follow"
-        });
+        const res = await fetch(
+          SCRIPT_URL + "?action=loyalty&phone=" + encodeURIComponent(norm) + "&cid=" + encodeURIComponent(clientId) + "&t=" + Date.now(),
+          { method: "GET", redirect: "follow" }
+        );
         const data = await res.json();
         if (normalizePhone(state.phone) !== norm) return;
 
         if (data && data.ok) {
           rewardPending = !!data.rewardPending;
           serverVerifiedCompletedCount = Number(data.completedOrders) || 0;
+        } else if (data && data.rateLimited) {
+          serverVerifiedCompletedCount = null;
+          const liveBox = document.getElementById("liveLoyaltyBox");
+          liveBox.classList.add("show");
+          liveBox.innerHTML = `<span style="color:var(--warn-ink)">&#9888; ${escapeHtml(data.error || "Çok sık sorgu yapıldı, lütfen biraz bekleyin.")}</span>`;
+          return;
         } else {
           serverVerifiedCompletedCount = null;
         }
@@ -669,11 +855,8 @@
       }
     }
 
-    // Numara değiştiğinde önceki kişinin ad/adresini temizle; yeni numara cihazda kayıtlıysa doldur
     function handlePhoneChangeProfileSync(rawPhone) {
       const norm = normalizePhone(rawPhone);
-
-      // Aktif profil numarası değiştiyse önceki kişinin ad, adres ve konum alanlarını mutlaka temizle
       if (activeProfilePhone && activeProfilePhone !== norm) {
         state.delivName = "";
         state.address = "";
@@ -728,17 +911,19 @@
           const safeDesc = escapeHtml(item.desc);
           const safeTag = escapeHtml(item.tag);
           const priceNum = Number(item.price) || 0;
-          const imgUrl = ensureImageExt(item.img);
+          const imgUrl = sanitizeImageUrl(item.img);
 
           const mediaHtml = imgUrl
-            ? `<div class="product-right zoomable">
-                 <img src="${imgUrl}" alt="${safeName}" onerror="this.parentElement.classList.remove('zoomable');this.parentElement.innerHTML='<span class=placeholder-icon>${g.fallbackIcon}</span>'">
-                 <span class="zoom-hint">&#128269;</span>
+            ? `<div class="product-right zoomable img-loading" tabindex="0" role="button" aria-label="${safeName} görselini büyüt">
+                 <img src="${escapeHtml(imgUrl)}" alt="${safeName}" loading="lazy" decoding="async"
+                      onload="this.parentElement.classList.remove('img-loading')"
+                      onerror="handleImgError(this, '${g.fallbackIcon}')">
+                 <span class="zoom-hint" aria-hidden="true">&#128269;</span>
                </div>`
-            : `<div class="product-right"><span class="placeholder-icon">${g.fallbackIcon}</span></div>`;
+            : `<div class="product-right"><span class="placeholder-icon" aria-hidden="true">${g.fallbackIcon}</span></div>`;
 
           html += `
-            <div class="product-row" data-id="${safeId}" data-cat="${escapeHtml(catKey)}" data-name="${safeName}" data-price="${priceNum}" data-img="${imgUrl}">
+            <div class="product-row" data-id="${safeId}" data-cat="${escapeHtml(catKey)}" data-name="${safeName}" data-price="${priceNum}" data-img="${escapeHtml(imgUrl)}">
               <div class="product-left">
                 <div class="product-title">${safeName}</div>
                 <div class="desc-wrap"><div class="product-desc">${safeDesc}</div></div>
@@ -757,7 +942,7 @@
       }
     }
 
-    // Event Delegation
+    // Event Delegation (Tıklama + Klavye Enter/Space desteği)
     document.getElementById("menuContainer").addEventListener("click", (e) => {
       const qtyBtn = e.target.closest("[data-action='qty']");
       if (qtyBtn) {
@@ -769,6 +954,17 @@
       if (zoomBox) {
         const row = zoomBox.closest(".product-row");
         if (row) openLightbox(row);
+      }
+    });
+
+    document.getElementById("menuContainer").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        const zoomBox = e.target.closest(".product-right.zoomable");
+        if (zoomBox) {
+          e.preventDefault();
+          const row = zoomBox.closest(".product-row");
+          if (row) openLightbox(row);
+        }
       }
     });
 
@@ -791,26 +987,66 @@
           btn.type = "button";
           btn.className = "read-more-btn";
           btn.textContent = "Devamını oku";
+          btn.setAttribute("aria-expanded", "false");
           btn.onclick = () => {
             const isClamped = desc.classList.toggle("clamped");
             btn.textContent = isClamped ? "Devamını oku" : "Daha az göster";
+            btn.setAttribute("aria-expanded", String(!isClamped));
           };
           wrap.appendChild(btn);
         }
       });
     }
 
+    // Modal Odak Tuzağı (Focus Trap) & Klavye Yönetimi
+    function trapFocus(modalEl, e) {
+      if (e.key !== "Tab") return;
+      const focusables = [...modalEl.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+        .filter(el => el.offsetParent !== null);
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      const lb = document.getElementById("lightbox");
+      const cm = document.getElementById("cartModal");
+      const am = document.getElementById("adminModal");
+
+      if (e.key === "Escape") {
+        if (lb.classList.contains("open")) { closeLightbox(); return; }
+        if (am.classList.contains("open")) { closeAdmin(); return; }
+        if (cm.classList.contains("open")) { closeCart(); return; }
+      }
+      if (lb.classList.contains("open")) trapFocus(lb, e);
+      else if (am.classList.contains("open")) trapFocus(am, e);
+      else if (cm.classList.contains("open")) trapFocus(cm, e);
+    });
+
     function openLightbox(row) {
-      const imgSrc = row.dataset.img;
+      const imgSrc = sanitizeImageUrl(row.dataset.img);
       if (!imgSrc) return;
+      lastFocusedElement = document.activeElement;
       document.getElementById("lbImg").src = imgSrc;
+      document.getElementById("lbImg").alt = row.dataset.name;
       document.getElementById("lbTitle").textContent = row.dataset.name + " • " + row.dataset.price + " TL";
       document.getElementById("lbDesc").textContent = row.querySelector(".product-desc").textContent;
       document.getElementById("lightbox").classList.add("open");
+      document.getElementById("closeLightboxBtn").focus();
     }
+
     function closeLightbox() {
       document.getElementById("lightbox").classList.remove("open");
+      if (lastFocusedElement) lastFocusedElement.focus();
     }
+    document.getElementById("closeLightboxBtn").onclick = closeLightbox;
 
     function updateLocationUI() {
       const btn = document.getElementById("pinLocationBtn");
@@ -821,6 +1057,8 @@
         btn.innerHTML = "&#9989; Canlı Konum İşaretlendi (Güncellemek İçin Dokun)";
         box.classList.add("show");
         txt.innerHTML = `Konum hazır (${escapeHtml(state.locationCoords)}) • <a href="${escapeHtml(state.locationUrl)}" target="_blank" rel="noopener">Haritada Gör</a>`;
+        document.getElementById("addrDeniedNote").classList.remove("show");
+        document.getElementById("addressInput").classList.remove("highlight-required");
       } else {
         btn.classList.remove("pinned");
         btn.innerHTML = "&#128205; Canlı Konumumu İşaretle (Kurye İçin)";
@@ -828,9 +1066,17 @@
       }
     }
 
+    function highlightAddressRequirement() {
+      const addrInput = document.getElementById("addressInput");
+      const note = document.getElementById("addrDeniedNote");
+      addrInput.classList.add("highlight-required");
+      note.classList.add("show");
+      addrInput.focus();
+    }
+
     document.getElementById("pinLocationBtn").onclick = () => {
       if (!navigator.geolocation) {
-        alert("Tarayıcınız konum paylaşımını desteklemiyor. Lütfen açık adresinizi detaylı yazın.");
+        highlightAddressRequirement();
         return;
       }
       const btn = document.getElementById("pinLocationBtn");
@@ -850,7 +1096,7 @@
         () => {
           btn.disabled = false;
           updateLocationUI();
-          alert("Konum izni alınamadı. Tarayıcı ayarlarından konum izni verebilir veya açık adres tarifini yazabilirsiniz.");
+          highlightAddressRequirement();
         },
         { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
       );
@@ -861,6 +1107,23 @@
       state.locationCoords = "";
       saveState();
       updateLocationUI();
+    };
+
+    // Cihazdaki kişisel profil verilerini tek dokunuşla silme (KVKK)
+    document.getElementById("forgetDeviceBtn").onclick = () => {
+      if (!confirm("Bu cihazda kayıtlı telefon, ad ve adres bilgileriniz silinsin mi?")) return;
+      state.phone = "";
+      state.delivName = "";
+      state.address = "";
+      state.locationUrl = "";
+      state.locationCoords = "";
+      state.localProfiles = {};
+      activeProfilePhone = "";
+      serverVerifiedCompletedCount = null;
+      saveState();
+      hydrateInputs();
+      renderLoyalty();
+      render();
     };
 
     function hydrateInputs() {
@@ -882,7 +1145,9 @@
 
     function applyModeUI() {
       document.querySelectorAll(".mode-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.mode === state.mode);
+        const active = btn.dataset.mode === state.mode;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-pressed", String(active));
       });
       const leftLabel = document.getElementById("infoLeftLabel");
       const leftVal = document.getElementById("infoLeftVal");
@@ -958,6 +1223,7 @@
 
     function calculateTotals() {
       const rows = getRows();
+      const maxQty = Number(CONFIG.maxItemQty) || 20;
       let count = 0;
       let subtotal = 0;
       let hasMainDish = false;
@@ -966,7 +1232,11 @@
 
       rows.forEach(row => {
         const id = row.dataset.id;
-        const qty = state.cart[id] || 0;
+        let qty = state.cart[id] || 0;
+        if (qty > maxQty) {
+          qty = maxQty;
+          state.cart[id] = maxQty;
+        }
         const price = Number(row.dataset.price);
         if (qty > 0) {
           count += qty;
@@ -995,30 +1265,32 @@
       const isBelowMinDelivery = (state.mode === "eve" && subtotal > 0 && subtotal < CONFIG.minDeliveryAmount);
 
       return {
-        count,
-        subtotal,
-        discount,
-        deliveryFee,
-        finalTotal,
-        hasMainDish,
-        highestMainName,
-        isRewardApplicable,
-        isBelowMinDelivery,
-        isVerified,
-        cycle
+        count, subtotal, discount, deliveryFee, finalTotal,
+        hasMainDish, highestMainName, isRewardApplicable,
+        isBelowMinDelivery, isVerified, cycle
       };
     }
 
     function render() {
       const rows = getRows();
+      const maxQty = Number(CONFIG.maxItemQty) || 20;
+
       rows.forEach(row => {
         const id = row.dataset.id;
-        const qty = state.cart[id] || 0;
+        const name = row.dataset.name;
+        const qty = Math.min(maxQty, state.cart[id] || 0);
         const ctrl = row.querySelector(".ctrl");
         if (qty === 0) {
-          ctrl.innerHTML = `<button type="button" class="plus-btn" data-action="qty" data-delta="1">+</button>`;
+          ctrl.innerHTML = `<button type="button" class="plus-btn" data-action="qty" data-delta="1" aria-label="${escapeHtml(name)} sepete ekle">+</button>`;
         } else {
-          ctrl.innerHTML = `<div class="qty-pill"><button type="button" data-action="qty" data-delta="-1">&minus;</button><span>${qty}</span><button type="button" data-action="qty" data-delta="1">+</button></div>`;
+          const atMax = qty >= maxQty;
+          ctrl.innerHTML = `
+            <div class="qty-pill">
+              <button type="button" data-action="qty" data-delta="-1" aria-label="${escapeHtml(name)} adet azalt">&minus;</button>
+              <span aria-label="Adet: ${qty}">${qty}</span>
+              <button type="button" data-action="qty" data-delta="1" ${atMax ? "disabled" : ""} aria-label="${escapeHtml(name)} adet artır">+</button>
+            </div>
+            ${atMax ? `<span class="max-qty-hint">Maks. ${maxQty} adet</span>` : ""}`;
         }
       });
 
@@ -1080,8 +1352,10 @@
     }
 
     function updateQty(id, delta) {
+      const maxQty = Number(CONFIG.maxItemQty) || 20;
       document.getElementById("postSendBox").classList.remove("show");
-      const next = (state.cart[id] || 0) + delta;
+      const current = state.cart[id] || 0;
+      const next = Math.min(maxQty, current + delta);
       if (next <= 0) delete state.cart[id];
       else state.cart[id] = next;
       render();
@@ -1089,6 +1363,7 @@
 
     function renderModal(calc) {
       const rows = getRows();
+      const maxQty = Number(CONFIG.maxItemQty) || 20;
       document.getElementById("modalList").innerHTML = rows.map(row => {
         const id = row.dataset.id;
         const qty = state.cart[id] || 0;
@@ -1096,7 +1371,18 @@
         const price = Number(row.dataset.price);
         const safeId = escapeHtml(id);
         const safeName = escapeHtml(row.dataset.name);
-        return `<div class="cart-line"><div><strong>${safeName}</strong><br><small style="color:var(--muted)">${qty} x ${price} TL = ${qty * price} TL</small></div><div class="qty-pill"><button type="button" data-action="qty" data-id="${safeId}" data-delta="-1">&minus;</button><span>${qty}</span><button type="button" data-action="qty" data-id="${safeId}" data-delta="1">+</button></div></div>`;
+        const atMax = qty >= maxQty;
+        return `<div class="cart-line">
+          <div>
+            <strong>${safeName}</strong><br>
+            <small style="color:var(--muted)">${qty} x ${price} TL = ${qty * price} TL ${atMax ? `<span class="max-qty-hint">(Maks. ${maxQty})</span>` : ""}</small>
+          </div>
+          <div class="qty-pill">
+            <button type="button" data-action="qty" data-id="${safeId}" data-delta="-1" aria-label="${safeName} azalt">&minus;</button>
+            <span>${qty}</span>
+            <button type="button" data-action="qty" data-id="${safeId}" data-delta="1" ${atMax ? "disabled" : ""} aria-label="${safeName} artır">+</button>
+          </div>
+        </div>`;
       }).join("");
 
       const box = document.getElementById("priceSummaryBox");
@@ -1116,20 +1402,32 @@
       box.innerHTML = summaryHtml;
     }
 
-    function closeCart() { document.getElementById("cartModal").classList.remove("open"); }
+    function closeCart() {
+      const modal = document.getElementById("cartModal");
+      if (!modal.classList.contains("open")) return;
+      modal.classList.remove("open");
+      if (lastFocusedElement) lastFocusedElement.focus();
+    }
+
+    document.getElementById("closeCartBtn").onclick = closeCart;
     document.getElementById("openCartBtn").onclick = () => {
+      lastFocusedElement = document.activeElement;
       if (isValidTrMobile(state.phone)) fetchLoyaltyForSinglePhone(state.phone);
       document.getElementById("cartModal").classList.add("open");
+      document.getElementById("closeCartBtn").focus();
     };
+
     document.getElementById("clearCartBtn").onclick = () => {
       if (confirm("Sepetteki tüm ürünleri temizlemek istiyor musunuz?")) {
         state.cart = {};
+        lastSubmittedPayload = null;
         document.getElementById("postSendBox").classList.remove("show");
         render();
       }
     };
     document.getElementById("confirmClearAfterSendBtn").onclick = () => {
       state.cart = {};
+      lastSubmittedPayload = null;
       document.getElementById("postSendBox").classList.remove("show");
       render();
     };
@@ -1156,7 +1454,6 @@
     };
     bindInput("tableInput", "table");
     bindInput("phoneInput", "phone", (val) => {
-      // Numara değiştiği anda önceki doğrulanmış puanı sıfırla ve profil alanlarını senkronize et
       serverVerifiedCompletedCount = null;
       handlePhoneChangeProfileSync(val);
       renderLoyalty();
@@ -1165,27 +1462,64 @@
       loyaltyLookupTimer = setTimeout(() => fetchLoyaltyForSinglePhone(val), 450);
     });
     bindInput("delivNameInput", "delivName");
-    bindInput("addressInput", "address");
+    bindInput("addressInput", "address", (val) => {
+      if (val.trim().length >= 8) {
+        document.getElementById("addressInput").classList.remove("highlight-required");
+        document.getElementById("addrDeniedNote").classList.remove("show");
+      }
+    });
     bindInput("noteInput", "note");
 
-    // Arka planda E-Tabloya gönderim
-    function sendOrderInBackground(payload) {
-      try {
-        const bodyStr = JSON.stringify(payload);
-        if (navigator.sendBeacon) {
-          const blob = new Blob([bodyStr], { type: "text/plain;charset=utf-8" });
-          const queued = navigator.sendBeacon(SCRIPT_URL, blob);
-          if (queued) return;
-        }
-        fetch(SCRIPT_URL, {
-          method: "POST",
-          mode: "no-cors",
-          keepalive: true,
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: bodyStr
-        }).catch(() => {});
-      } catch (e) {}
+    // Doğrulanabilir Sipariş Kaydı + Otomatik Tekrar Deneme (Retry) Mekanizması
+    function updateOrderSyncUI(stateType, message) {
+      const pill = document.getElementById("orderSyncStatusPill");
+      const retryBtn = document.getElementById("retrySyncBtn");
+      pill.className = "sync-pill " + stateType;
+      pill.textContent = message;
+      retryBtn.classList.toggle("show", stateType === "err");
     }
+
+    async function sendOrderWithVerification(payload, attempt = 1) {
+      const maxAttempts = 3;
+      updateOrderSyncUI("pending", attempt === 1
+        ? "⏳ Sipariş kaydı Google E-Tablo'ya iletiliyor..."
+        : `⏳ Kayıt tekrar deneniyor (${attempt}/${maxAttempts})...`);
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 8000);
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload),
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+
+        const data = await res.json();
+        if (data && data.ok) {
+          updateOrderSyncUI("ok", `✓ Sipariş kaydı doğrulandı (${payload.orderRef}) • Sepetiniz güvenle korunuyor`);
+          return true;
+        }
+        throw new Error((data && data.error) || "Sunucu kaydı onaylamadı");
+      } catch (err) {
+        clearTimeout(timer);
+        if (attempt < maxAttempts) {
+          await new Promise(r => setTimeout(r, 1200 * attempt));
+          return sendOrderWithVerification(payload, attempt + 1);
+        }
+        updateOrderSyncUI("err", "⚠️ Ağ hatası: E-Tablo kaydı doğrulanamadı. Sepetiniz korundu; aşağıdan tekrar deneyebilirsiniz.");
+        return false;
+      }
+    }
+
+    document.getElementById("retrySyncBtn").onclick = () => {
+      if (lastSubmittedPayload) {
+        sendOrderWithVerification(lastSubmittedPayload, 1);
+      }
+    };
 
     document.getElementById("waSendBtn").onclick = () => {
       if (isSubmittingOrder) return;
@@ -1244,7 +1578,11 @@
 
       if (state.mode === "masa") {
         const table = state.table.trim();
-        if (!table) { alert("Lütfen masa numaranızı yazın (Örn: Masa 4)."); return; }
+        if (!table) {
+          alert("Lütfen masa numaranızı yazın (Örn: Masa 4).");
+          document.getElementById("tableInput").focus();
+          return;
+        }
         details = "*Masa No:* " + table;
         sheetPayload.location = table;
       } else {
@@ -1257,8 +1595,14 @@
         const dname = state.delivName.trim();
         const addr = state.address.trim();
 
-        if (!dname || !addr) {
-          alert("Lütfen adınızı ve açık teslimat adresinizi girin.");
+        if (dname.length < 2) {
+          alert("Lütfen adınızı ve soyadınızı girin.");
+          document.getElementById("delivNameInput").focus();
+          return;
+        }
+        if (addr.length < 8) {
+          highlightAddressRequirement();
+          alert("Lütfen mahalle, sokak ve bina/daire numarasını içeren açık teslimat adresinizi yazın.");
           return;
         }
 
@@ -1306,13 +1650,13 @@
         sheetPayload.name = dname;
         sheetPayload.location = state.locationUrl ? `${addr} | Konum: ${state.locationUrl}` : addr;
 
-        // Ad ve adresi YALNIZCA müşterinin kendi cihazında hatırla
         if (!state.localProfiles) state.localProfiles = {};
         state.localProfiles[normPhone] = { name: dname, address: addr };
         activeProfilePhone = normPhone;
       }
 
       isSubmittingOrder = true;
+      lastSubmittedPayload = sheetPayload;
       let msg = header + NL + NL + lines.join(NL) + NL + NL + priceBlock + NL + details;
       if (state.note.trim()) msg += NL + "*Sipariş Notu:* " + state.note.trim();
 
@@ -1324,12 +1668,10 @@
         window.location.href = waUrl;
       }
 
-      // 2. Arka planda E-Tabloya "Onay Bekliyor" olarak gönder
-      sendOrderInBackground(sheetPayload);
-
-      // 3. Sepeti hemen silme! Kullanıcı WhatsApp mesajını gönderip döndüğünde isterse tek dokunuşla temizlesin
+      // 2. Sepeti koru ve WhatsApp geçişi sonrası kayıt doğrulama durumunu göster
       saveState();
       document.getElementById("postSendBox").classList.add("show");
+      sendOrderWithVerification(sheetPayload, 1);
 
       setTimeout(() => { isSubmittingOrder = false; }, 1200);
     };
@@ -1337,8 +1679,10 @@
     // Arama
     document.getElementById("searchToggle").onclick = () => {
       const wrap = document.getElementById("searchWrap");
-      wrap.classList.toggle("active");
-      if (wrap.classList.contains("active")) {
+      const btn = document.getElementById("searchToggle");
+      const isOpen = wrap.classList.toggle("active");
+      btn.setAttribute("aria-expanded", String(isOpen));
+      if (isOpen) {
         document.getElementById("searchInput").focus();
       } else {
         document.getElementById("searchInput").value = "";
@@ -1377,6 +1721,166 @@
       link.onclick = () => { document.querySelectorAll(".tab-link").forEach(l => l.classList.remove("active")); link.classList.add("active"); };
     });
 
+    // =========================================================================
+    // İŞLETME KONTROL EKRANI, GÜNLÜK SATIŞ & ÜRÜN PERFORMANS ANALİZİ
+    // =========================================================================
+    let adminPin = sessionStorage.getItem("linguine_admin_pin") || "";
+
+    function openAdmin() {
+      lastFocusedElement = document.activeElement;
+      document.getElementById("adminModal").classList.add("open");
+      if (adminPin) {
+        loadAdminDashboard();
+      } else {
+        document.getElementById("adminLoginBox").style.display = "block";
+        document.getElementById("adminContentBox").style.display = "none";
+        document.getElementById("adminPinInput").focus();
+      }
+    }
+
+    function closeAdmin() {
+      document.getElementById("adminModal").classList.remove("open");
+      if (lastFocusedElement) lastFocusedElement.focus();
+    }
+
+    document.getElementById("openAdminBtn").onclick = openAdmin;
+    document.getElementById("closeAdminBtn").onclick = closeAdmin;
+
+    document.getElementById("adminLoginBtn").onclick = () => {
+      const val = document.getElementById("adminPinInput").value.trim();
+      if (!val) { alert("Lütfen işletme PIN kodunu girin."); return; }
+      adminPin = val;
+      sessionStorage.setItem("linguine_admin_pin", adminPin);
+      loadAdminDashboard();
+    };
+
+    document.getElementById("adminRefreshBtn").onclick = loadAdminDashboard;
+
+    document.getElementById("adminPurgeKvkkBtn").onclick = async () => {
+      if (!confirm(`Saklama süresi (${CONFIG.dataRetentionDays} gün) dolmuş müşteri kişisel verileri anonimleştirilsin mi?`)) return;
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "purge_kvkk", pin: adminPin })
+        });
+        const data = await res.json();
+        if (data && data.ok) {
+          alert(`KVKK temizliği tamamlandı. Anonimleştirilen sipariş: ${data.result.anonymizedOrders}, Silinen eski sadakat kaydı: ${data.result.deletedLoyalty}`);
+          loadAdminDashboard();
+        } else {
+          alert((data && data.error) || "İşlem başarısız.");
+        }
+      } catch (e) {
+        alert("Sunucu bağlantısı kurulamadı.");
+      }
+    };
+
+    document.querySelectorAll(".admin-tab").forEach(tab => {
+      tab.onclick = () => {
+        document.querySelectorAll(".admin-tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        const target = tab.dataset.atab;
+        ["orders", "products", "daily"].forEach(k => {
+          document.getElementById("atab-" + k).style.display = (k === target) ? "block" : "none";
+        });
+      };
+    });
+
+    async function loadAdminDashboard() {
+      try {
+        const res = await fetch(SCRIPT_URL + "?action=admin_data&pin=" + encodeURIComponent(adminPin) + "&t=" + Date.now(), {
+          method: "GET",
+          redirect: "follow"
+        });
+        const data = await res.json();
+        if (!data || !data.ok) {
+          sessionStorage.removeItem("linguine_admin_pin");
+          adminPin = "";
+          document.getElementById("adminLoginBox").style.display = "block";
+          document.getElementById("adminContentBox").style.display = "none";
+          alert((data && data.error) || "Giriş başarısız.");
+          return;
+        }
+
+        document.getElementById("adminLoginBox").style.display = "none";
+        document.getElementById("adminContentBox").style.display = "block";
+        document.getElementById("adminDateLabel").textContent = `Tarih: ${data.today} • Canlı E-Tablo Verisi`;
+
+        const k = data.kpis;
+        document.getElementById("adminKpiGrid").innerHTML = `
+          <div class="kpi-card"><small>Bugünkü Ciro (İptal Hariç)</small><strong>${k.todayConfirmedRevenue} TL</strong></div>
+          <div class="kpi-card"><small>Bugünkü Sipariş (${k.todayPendingCount} Bekleyen)</small><strong>${k.todayOrdersCount} Adet</strong></div>
+          <div class="kpi-card"><small>Masa / Eve Dağılımı</small><strong>${k.todayTableCount} Masa / ${k.todayDeliveryCount} Eve</strong></div>
+          <div class="kpi-card"><small>Sadakat Üyesi / Hediye Hazır</small><strong>${k.totalLoyaltyMembers} Üye / ${k.readyForFreeMenuCount} Hediye</strong></div>
+        `;
+
+        // 1. Sipariş Yönetimi Sekmesi
+        const statuses = ["Onay Bekliyor", "Onaylandı", "Hazırlanıyor", "Yolda", "Teslim Edildi", "İptal Edildi"];
+        document.getElementById("atab-orders").innerHTML = (data.recentOrders || []).map(o => {
+          const opts = statuses.map(s => `<option value="${s}" ${o.status === s ? "selected" : ""}>${s}</option>`).join("");
+          return `<div class="order-card">
+            <div class="order-card-top">
+              <strong>${escapeHtml(o.orderRef)} • ${escapeHtml(o.mode)}</strong>
+              <select class="status-select" aria-label="${escapeHtml(o.orderRef)} durumu" onchange="updateOrderStatusAdmin('${escapeHtml(o.orderRef)}', this.value)">${opts}</select>
+            </div>
+            <div style="color:var(--muted);font-size:11.5px;margin-bottom:4px;">${escapeHtml(o.date)} • ${escapeHtml(o.name || "Masa Müşterisi")} ${o.phone ? "(" + escapeHtml(o.phone) + ")" : ""}</div>
+            <div>${escapeHtml(o.items)}</div>
+            <div style="margin-top:4px;font-weight:700;">Net: ${o.netTotal} TL ${o.discount > 0 ? `(Hediye: -${o.discount} TL)` : ""} • ${escapeHtml(o.payMethod)}</div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">Konum/Adres: ${escapeHtml(o.location)}</div>
+          </div>`;
+        }).join("") || "<p style='font-size:13px;color:var(--muted);'>Henüz sipariş kaydı yok.</p>";
+
+        // 2. Ürün Performans Analizi Sekmesi
+        document.getElementById("atab-products").innerHTML = `
+          <table class="stat-table">
+            <thead><tr><th>Ürün Adı</th><th>Satış Adedi</th><th>Toplam Ciro</th></tr></thead>
+            <tbody>
+              ${(data.topProducts || []).map(p => `<tr><td>${escapeHtml(p.name)}</td><td><strong>${p.qty}</strong></td><td>${p.revenue} TL</td></tr>`).join("") || '<tr><td colspan="3">Veri yok</td></tr>'}
+            </tbody>
+          </table>`;
+
+        // 3. Günlük Satış & Sadakat Hareketleri Sekmesi
+        document.getElementById("atab-daily").innerHTML = `
+          <h4 style="font-size:13px;margin-bottom:6px;">Son 7 Gün Satış Özeti</h4>
+          <table class="stat-table" style="margin-bottom:14px;">
+            <thead><tr><th>Tarih</th><th>Sipariş</th><th>Ciro</th></tr></thead>
+            <tbody>
+              ${(data.last7Days || []).map(d => `<tr><td>${escapeHtml(d.date)}</td><td>${d.count}</td><td><strong>${d.revenue} TL</strong></td></tr>`).join("") || '<tr><td colspan="3">Veri yok</td></tr>'}
+            </tbody>
+          </table>
+          <h4 style="font-size:13px;margin-bottom:6px;">Sadakat Puanı Hareketleri (Toplam İndirim: ${k.totalDiscountGiven} TL)</h4>
+          <table class="stat-table">
+            <thead><tr><th>Müşteri</th><th>Onaylı Sipariş</th><th>Kart Puanı</th></tr></thead>
+            <tbody>
+              ${(data.loyaltySummary || []).map(l => `<tr><td>${escapeHtml(l.name || l.phone)}</td><td>${l.confirmedOrders}</td><td><strong>${l.cyclePos} / 10</strong></td></tr>`).join("") || '<tr><td colspan="3">Kayıt yok</td></tr>'}
+            </tbody>
+          </table>`;
+      } catch (e) {
+        alert("İşletme verileri alınırken bağlantı hatası oluştu.");
+      }
+    }
+
+    async function updateOrderStatusAdmin(orderRef, newStatus) {
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "update_status", pin: adminPin, orderRef, status: newStatus })
+        });
+        const data = await res.json();
+        if (!data || !data.ok) {
+          alert((data && data.error) || "Durum güncellenemedi.");
+        } else {
+          loadAdminDashboard();
+        }
+      } catch (e) {
+        alert("Ağ hatası: Durum güncellenemedi.");
+      }
+    }
+
     checkOperatingHours();
     initReadMore();
     hydrateInputs();
@@ -1385,6 +1889,9 @@
     syncPublicMenu();
     if (isValidTrMobile(state.phone)) {
       fetchLoyaltyForSinglePhone(state.phone);
+    }
+    if (openAdminOnLoad) {
+      openAdmin();
     }
   </script>
 </body>

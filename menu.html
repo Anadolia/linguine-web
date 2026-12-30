@@ -18,12 +18,19 @@
       --border: #E5DEC9;
       --green: #1F7A4C;
       --green-soft: rgba(31, 122, 76, 0.10);
+      --warn-bg: #FFF5E6;
+      --warn-border: #E6A100;
+      --warn-ink: #7A4F00;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html { scroll-behavior: smooth; }
     body { background: var(--bg); color: var(--ink); font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; padding-bottom: 105px; line-height: 1.4; }
     .app-shell { max-width: 640px; margin: 0 auto; background: var(--bg); min-height: 100vh; }
+
+    /* Kapalı Saat Uyarısı */
+    .closed-banner { display: none; background: var(--warn-bg); border-bottom: 1px solid var(--warn-border); color: var(--warn-ink); padding: 10px 16px; font-size: 12.5px; font-weight: 700; text-align: center; }
+    .closed-banner.show { display: block; }
 
     /* Üst Kapak */
     .hero-wrap { position: relative; width: 100%; height: 205px; background: #2C1810; overflow: hidden; }
@@ -69,6 +76,8 @@
     .search-bar-wrap { display: none; padding: 0 16px 12px; }
     .search-bar-wrap.active { display: block; }
     .search-input { width: 100%; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--bordo); background: var(--surface); font-family: inherit; font-size: 14px; }
+    .search-empty { display: none; padding: 36px 20px; text-align: center; color: var(--muted); font-size: 14px; }
+    .search-empty.show { display: block; }
 
     /* Yapışkan Kategori Sekmeleri */
     .sticky-tabs { position: sticky; top: 0; z-index: 20; background: rgba(246, 242, 233, 0.96); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); display: flex; overflow-x: auto; scrollbar-width: none; padding: 0 16px; gap: 20px; }
@@ -129,8 +138,8 @@
     .summary-line.final { border-top: 1px solid var(--border); padding-top: 7px; margin-top: 6px; margin-bottom: 0; font-size: 15.5px; font-weight: 800; }
 
     .field-label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 12px 0 5px; }
-    .field-hint { font-size: 11px; color: var(--muted); margin-top: 4px; }
     .field-input, .field-textarea { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); font-family: inherit; font-size: 14px; color: var(--ink); }
+    .field-input[readonly] { background: var(--bordo-soft); color: var(--bordo); font-weight: 700; border-color: var(--bordo); }
     .field-textarea { resize: vertical; min-height: 64px; }
     .pay-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
     .pay-btn { padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); font-family: inherit; font-size: 13px; font-weight: 700; color: var(--ink); cursor: pointer; }
@@ -145,12 +154,15 @@
     .loc-status a { color: var(--bordo); font-weight: 700; text-decoration: underline; }
     .loc-clear { background: none; border: none; color: var(--muted); font-size: 11.5px; font-weight: 700; cursor: pointer; text-decoration: underline; }
 
-    /* Canlı Sadakat Durum Kutusu (Ödeme Ekranı İçi) */
+    /* Canlı Sadakat & Uyarı Kutuları */
     .live-loyalty-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-top: 8px; font-size: 12.5px; display: none; }
     .live-loyalty-box.show { display: block; }
     .reward-alert { background: rgba(31, 122, 76, 0.12); border: 1px solid var(--green); color: var(--green); padding: 11px 12px; border-radius: 12px; font-size: 12.5px; font-weight: 700; margin-top: 10px; }
+    .reward-warn { background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-ink); padding: 11px 12px; border-radius: 12px; font-size: 12.5px; font-weight: 700; margin-top: 10px; }
+    .min-order-warn { background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-ink); padding: 10px 12px; border-radius: 12px; font-size: 12.5px; font-weight: 700; margin-bottom: 10px; display: none; }
+    .min-order-warn.show { display: block; }
     .wa-submit { width: 100%; background: var(--green); color: #fff; border: none; border-radius: 14px; padding: 15px; font-size: 15.5px; font-weight: 700; margin-top: 16px; cursor: pointer; }
-    .wa-submit:disabled { opacity: 0.65; cursor: wait; }
+    .wa-submit:disabled { opacity: 0.45; cursor: not-allowed; }
 
     /* Görsel Büyütme Popup (Lightbox) */
     .lightbox-bg { position: fixed; inset: 0; background: rgba(18, 17, 16, 0.88); z-index: 80; display: none; align-items: center; justify-content: center; padding: 20px; }
@@ -165,6 +177,11 @@
 </head>
 <body>
   <div class="app-shell">
+    <!-- Çalışma Saati Dışı Uyarısı -->
+    <div class="closed-banner" id="closedBanner">
+      &#9200; Şu an çalışma saatlerimiz (10:00 – 22:00) dışındayız. Siparişler açılış saatinde işleme alınır.
+    </div>
+
     <!-- Üst Kapak -->
     <div class="hero-wrap">
       <img src="hero-mobile.jpg" alt="Linguine Taze Makarna" onerror="this.style.display='none'">
@@ -185,12 +202,12 @@
         <span class="rating-box">&#9733; 4.9</span>
         <h1 class="store-name">Linguine</h1>
       </div>
-      <div class="store-meta">10:00 – 22:00 • İtalyan Makarna &amp; Sos Barı</div>
+      <div class="store-meta" id="storeMetaText">10:00 – 22:00 • İtalyan Makarna &amp; Sos Barı</div>
 
       <!-- 2'li Sipariş Seçimi -->
       <div class="mode-switcher">
-        <button type="button" class="mode-btn active" data-mode="masa">Masadayım</button>
-        <button type="button" class="mode-btn" data-mode="eve">Eve Teslimat</button>
+        <button type="button" class="mode-btn active" data-mode="masa" id="btnModeMasaTop">Masadayım</button>
+        <button type="button" class="mode-btn" data-mode="eve" id="btnModeEveTop">Eve Teslimat</button>
       </div>
 
       <div class="info-grid">
@@ -207,17 +224,17 @@
       <!-- 10 Sipariş Tamamla -> 11. Siparişte 1 Menü Ücretsiz Sadakat Kartı -->
       <div class="loyalty-banner">
         <div class="loyalty-top">
-          <span class="loyalty-title">&#127837; Sadakat Kartı • 10 Sipariş Tamamla, 11. Siparişte 1 Menü Ücretsiz</span>
+          <span class="loyalty-title">&#127837; Sadakat Kartı • 10 Onaylı Siparişe 11. Siparişte 1 Menü Ücretsiz</span>
           <span class="loyalty-count" id="loyaltyCounterText">0 / 10</span>
         </div>
         <div class="stamps-row" id="stampsRow"></div>
-        <div class="loyalty-sub" id="loyaltySubText">Eve teslimat siparişlerinizde telefon numaranız sadakat kimliğiniz olarak kullanılır.</div>
+        <div class="loyalty-sub" id="loyaltySubText">Eve teslimat siparişleriniz işletme tarafından onaylandığında puanınız işlenir.</div>
       </div>
     </div>
 
     <!-- Arama Kutusu -->
     <div class="search-bar-wrap" id="searchWrap">
-      <input type="text" id="searchInput" class="search-input" placeholder="Menüde sos veya ürün ara (örn: Alfredo, Pesto)..." />
+      <input type="text" id="searchInput" class="search-input" placeholder="Menüde sos veya ürün ara (örn: Alfredo, Pesto, ipeksi)..." />
     </div>
 
     <!-- Yapışkan Kategori Sekmeleri -->
@@ -227,13 +244,15 @@
       <a href="#icecekler" class="tab-link">Soğuk İçecekler</a>
     </nav>
 
+    <div class="search-empty" id="searchEmpty">Aramanızla eşleşen ürün bulunamadı.</div>
+
     <!-- DİNAMİK MENÜ KONTEYNERLERİ -->
     <div id="menuContainer">
       <!-- İMZA MAKARNALAR -->
       <section class="menu-section" id="makarnalar">
         <h2 class="section-heading">İmza Makarnalar <span>(4 Ürün)</span></h2>
 
-        <div class="product-row" data-id="alfredo" data-cat="main" data-name="Linguine Alfredo" data-price="210" data-img="Linguine%20Alfredo">
+        <div class="product-row" data-id="alfredo" data-cat="main" data-name="Linguine Alfredo" data-price="210" data-img="Linguine%20Alfredo.jpg">
           <div class="product-left">
             <div class="product-title">Linguine Alfredo</div>
             <div class="desc-wrap">
@@ -242,13 +261,13 @@
             <div class="action-price-row"><div class="ctrl"></div><span class="product-price">210 TL</span></div>
             <div class="product-tag">&#9733; En Çok Tercih Edilen</div>
           </div>
-          <div class="product-right zoomable" onclick="openLightbox(this.closest('.product-row'))">
-            <img src="Linguine%20Alfredo" alt="Linguine Alfredo" onerror="this.parentElement.classList.remove('zoomable');this.parentElement.innerHTML='<span class=placeholder-icon>&#127837;</span>'">
+          <div class="product-right zoomable">
+            <img src="Linguine%20Alfredo.jpg" alt="Linguine Alfredo" onerror="this.parentElement.classList.remove('zoomable');this.parentElement.innerHTML='<span class=placeholder-icon>&#127837;</span>'">
             <span class="zoom-hint">&#128269;</span>
           </div>
         </div>
 
-        <div class="product-row" data-id="pesto" data-cat="main" data-name="Linguine Pesto" data-price="195" data-img="Linguine%20Pesto">
+        <div class="product-row" data-id="pesto" data-cat="main" data-name="Linguine Pesto" data-price="195" data-img="Linguine%20Pesto.jpg">
           <div class="product-left">
             <div class="product-title">Linguine Pesto</div>
             <div class="desc-wrap">
@@ -257,13 +276,13 @@
             <div class="action-price-row"><div class="ctrl"></div><span class="product-price">195 TL</span></div>
             <div class="product-tag">&#127807; Taze Fesleğenli</div>
           </div>
-          <div class="product-right zoomable" onclick="openLightbox(this.closest('.product-row'))">
-            <img src="Linguine%20Pesto" alt="Linguine Pesto" onerror="this.parentElement.classList.remove('zoomable');this.parentElement.innerHTML='<span class=placeholder-icon>&#127837;</span>'">
+          <div class="product-right zoomable">
+            <img src="Linguine%20Pesto.jpg" alt="Linguine Pesto" onerror="this.parentElement.classList.remove('zoomable');this.parentElement.innerHTML='<span class=placeholder-icon>&#127837;</span>'">
             <span class="zoom-hint">&#128269;</span>
           </div>
         </div>
 
-        <div class="product-row" data-id="bolognese" data-cat="main" data-name="Linguine Bolognese" data-price="235" data-img="Linguine%20Bolognese">
+        <div class="product-row" data-id="bolognese" data-cat="main" data-name="Linguine Bolognese" data-price="235" data-img="Linguine%20Bolognese.jpg">
           <div class="product-left">
             <div class="product-title">Linguine Bolognese</div>
             <div class="desc-wrap">
@@ -272,13 +291,13 @@
             <div class="action-price-row"><div class="ctrl"></div><span class="product-price">235 TL</span></div>
             <div class="product-tag">&#128293; Ağır Ateş Ragù</div>
           </div>
-          <div class="product-right zoomable" onclick="openLightbox(this.closest('.product-row'))">
-            <img src="Linguine%20Bolognese" alt="Linguine Bolognese" onerror="this.parentElement.classList.remove('zoomable');this.parentElement.innerHTML='<span class=placeholder-icon>&#127837;</span>'">
+          <div class="product-right zoomable">
+            <img src="Linguine%20Bolognese.jpg" alt="Linguine Bolognese" onerror="this.parentElement.classList.remove('zoomable');this.parentElement.innerHTML='<span class=placeholder-icon>&#127837;</span>'">
             <span class="zoom-hint">&#128269;</span>
           </div>
         </div>
 
-        <div class="product-row" data-id="arrabbiata" data-cat="main" data-name="Linguine Arrabbiata" data-price="175" data-img="Linguine%20Arrabbiata">
+        <div class="product-row" data-id="arrabbiata" data-cat="main" data-name="Linguine Arrabbiata" data-price="175" data-img="Linguine%20Arrabbiata.jpg">
           <div class="product-left">
             <div class="product-title">Linguine Arrabbiata</div>
             <div class="desc-wrap">
@@ -287,8 +306,8 @@
             <div class="action-price-row"><div class="ctrl"></div><span class="product-price">175 TL</span></div>
             <div class="product-tag">&#127798; Acı Severlere</div>
           </div>
-          <div class="product-right zoomable" onclick="openLightbox(this.closest('.product-row'))">
-            <img src="Linguine%20Arrabbiata" alt="Linguine Arrabbiata" onerror="this.parentElement.classList.remove('zoomable');this.parentElement.innerHTML='<span class=placeholder-icon>&#127837;</span>'">
+          <div class="product-right zoomable">
+            <img src="Linguine%20Arrabbiata.jpg" alt="Linguine Arrabbiata" onerror="this.parentElement.classList.remove('zoomable');this.parentElement.innerHTML='<span class=placeholder-icon>&#127837;</span>'">
             <span class="zoom-hint">&#128269;</span>
           </div>
         </div>
@@ -365,6 +384,7 @@
         <button type="button" class="mode-btn" data-mode="eve">Eve Teslimat</button>
       </div>
 
+      <div id="minOrderWarn" class="min-order-warn"></div>
       <div id="modalList"></div>
 
       <!-- Hesap Özeti Kutusu -->
@@ -372,20 +392,24 @@
 
       <!-- MASA ALANLARI -->
       <div id="fieldsMasa">
-        <label class="field-label">Masa Numaranız *</label>
+        <label class="field-label" id="tableLabel">Masa Numaranız *</label>
         <input type="text" id="tableInput" class="field-input" placeholder="Örn: Masa 4" />
       </div>
 
-      <!-- EVE TESLİMAT ALANLARI (TELEFON = SADAKAT NUMARASI) -->
+      <!-- EVE TESLİMAT ALANLARI -->
       <div id="fieldsEve" style="display:none;">
         <label class="field-label">Telefon Numaranız (Sadakat Kimliğiniz) *</label>
-        <input type="tel" id="phoneInput" class="field-input" placeholder="Örn: 0555 123 45 67" />
+        <input type="tel" id="phoneInput" class="field-input" inputmode="numeric" maxlength="14" placeholder="Örn: 0555 123 45 67" />
 
         <!-- Müşterinin Ödeme Ekranında Anlık Gördüğü Sadakat Durumu -->
         <div id="liveLoyaltyBox" class="live-loyalty-box"></div>
 
         <div id="rewardBox" class="reward-alert" style="display:none;">
-          &#127881; 10 Siparişi Tamamladınız! 11. Sipariş Hediyeniz Aktif: Sepetinizdeki 1 adet İmza Makarna ÜCRETSİZ düşüldü.
+          &#127881; 10 Onaylı Siparişi Tamamladınız! 11. Sipariş Hediyeniz Aktif: Sepetinizdeki 1 adet İmza Makarna ÜCRETSİZ düşüldü.
+        </div>
+
+        <div id="rewardNoMainBox" class="reward-warn" style="display:none;">
+          &#127837; 11. Sipariş Hediyeniz hazır! Ücretsiz menü hakkınızı kullanmak için sepetinize en az 1 adet <strong>İmza Makarna</strong> ekleyin.
         </div>
 
         <label class="field-label">Adınız Soyadınız *</label>
@@ -430,19 +454,30 @@
   <script>
     const WHATSAPP_NO = "905542016055";
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzdl81iwmRz1fpVh7BbgqP5vC9IltXtOg8aXVTiwVGzI2XKfJZA6TlsNgqYw_UYNR-7/exec";
-    const STORAGE_KEY = "linguine_state_v6";
+    const STORAGE_KEY = "linguine_state_v7";
     const NL = "\n";
 
-    let remoteLoyaltyMap = {};
-    let remoteCustomerNames = {};
-    let remoteCustomerAddresses = {};
-    let isRemoteSynced = false;
-    let lastAutoFilledPhone = "";
+    // İşletme Kuralları (E-Tablo 'Ayarlar' sekmesinden dinamik güncellenebilir)
+    let CONFIG = {
+      openHour: 10,
+      closeHour: 22,
+      minDeliveryAmount: 150,
+      deliveryFee: 0,
+      freeDeliveryThreshold: 250
+    };
+
+    // URL'den masa parametresi kontrolü (?masa=4 veya ?table=4)
+    const urlParams = new URLSearchParams(window.location.search);
+    const qrMasaParam = (urlParams.get("masa") || urlParams.get("table") || "").trim();
+
+    let serverVerifiedCompletedCount = null; // Yalnızca kullanıcının kendi sorguladığı numaraya ait sunucu onaylı sayaç
+    let loyaltyLookupTimer = null;
+    let isSubmittingOrder = false;
 
     let state = {
       cart: {},
-      mode: "masa",
-      table: "",
+      mode: qrMasaParam ? "masa" : "masa",
+      table: qrMasaParam ? (qrMasaParam.toLowerCase().startsWith("masa") ? qrMasaParam : "Masa " + qrMasaParam) : "",
       phone: "",
       delivName: "",
       address: "",
@@ -450,14 +485,19 @@
       locationCoords: "",
       payMethod: "Kapıda Kredi/Banka Kartı",
       note: "",
-      loyaltyByPhone: {},
-      namesByPhone: {},
-      addressesByPhone: {}
+      // Ad ve adres YALNIZCA müşterinin kendi cihazındaki localStorage'da saklanır (KVKK uyumlu)
+      localProfiles: {}
     };
 
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      if (saved && typeof saved === "object") state = { ...state, ...saved };
+      if (saved && typeof saved === "object") {
+        state = { ...state, ...saved };
+        if (qrMasaParam) {
+          state.mode = "masa";
+          state.table = qrMasaParam.toLowerCase().startsWith("masa") ? qrMasaParam : "Masa " + qrMasaParam;
+        }
+      }
     } catch (e) {}
 
     function saveState() {
@@ -468,6 +508,15 @@
       return [...document.querySelectorAll(".product-row")];
     }
 
+    // Türkçe büyük/küçük harf duyarsız arama normalizasyonu (İPEKSİ -> ipeksi)
+    function normalizeTr(str) {
+      return String(str || "")
+        .toLocaleLowerCase("tr-TR")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    }
+
+    // Türkiye cep telefonu doğrulama: 05XXXXXXXXX formatında tam 11 hane olmalı
     function normalizePhone(raw) {
       let digits = String(raw || "").replace(/\D/g, "");
       if (digits.startsWith("90") && digits.length === 12) digits = "0" + digits.slice(2);
@@ -475,26 +524,45 @@
       return digits;
     }
 
-    function getCompletedOrdersForPhone(rawPhone) {
-      const norm = normalizePhone(rawPhone);
-      if (!norm) return 0;
-      const localCount = Number((state.loyaltyByPhone && state.loyaltyByPhone[norm]) || 0);
-      const remoteCount = Number(remoteLoyaltyMap[norm] || 0);
-      return Math.max(localCount, remoteCount);
+    function isValidTrMobile(raw) {
+      const norm = normalizePhone(raw);
+      return /^05\d{9}$/.test(norm);
     }
 
-    // 11 siparişlik tam döngü hesabı:
-    // 0..9 tamamlanan sipariş -> 0/10 .. 9/10 damga birikir
-    // 10 tamamlanan sipariş -> 10/10 tamamlandı, 11. sipariş HEDİYE!
-    // 11 tamamlanan sipariş (11. hediye siparişi verildikten sonra) -> 11 % 11 = 0 -> Sayaç sıfırlanır (0/10)!
-    // 12. sipariş verildiğinde -> 1 / 10 (Hediyeye 9 sipariş kaldı)
-    function getLoyaltyCycleState(rawPhone) {
-      const totalCompleted = getCompletedOrdersForPhone(rawPhone);
-      const posInCycle = totalCompleted % 11; // 0..10 arası değer alır
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function ensureImageExt(imgPath) {
+      const clean = String(imgPath || "").trim();
+      if (!clean) return "";
+      if (/^https?:\/\//i.test(clean)) return clean;
+      if (/\.(jpg|jpeg|png|webp|gif|avif)$/i.test(clean)) return encodeURI(clean);
+      return encodeURI(clean + ".jpg");
+    }
+
+    // Çalışma saati kontrolü
+    function checkOperatingHours() {
+      const now = new Date();
+      const hour = now.getHours();
+      const isOpen = hour >= CONFIG.openHour && hour < CONFIG.closeHour;
+      const banner = document.getElementById("closedBanner");
+      banner.textContent = `⏰ Şu an çalışma saatlerimiz (${String(CONFIG.openHour).padStart(2, "0")}:00 – ${String(CONFIG.closeHour).padStart(2, "0")}:00) dışındayız. Siparişler açılış saatinde işleme alınır.`;
+      banner.classList.toggle("show", !isOpen);
+    }
+
+    // 11 siparişlik tam döngü hesabı (Sunucu onaylı sipariş sayısı üzerinden)
+    function getLoyaltyCycleState() {
+      const totalCompleted = Number(serverVerifiedCompletedCount || 0);
+      const posInCycle = totalCompleted % 11; // 0..10
       const isRewardUnlocked = (posInCycle === 10);
-      const stampsFilled = posInCycle; // 0'dan 10'a kadar
-      const nextOrderInCycle = isRewardUnlocked ? 11 : (stampsFilled + 1); // 1..11 arası
-      const remainingAfterNext = isRewardUnlocked ? 0 : (10 - nextOrderInCycle);
+      const stampsFilled = posInCycle; // 0..10
+      const nextOrderInCycle = isRewardUnlocked ? 11 : (stampsFilled + 1);
       const remainingBeforeNext = isRewardUnlocked ? 0 : (10 - stampsFilled);
 
       return {
@@ -503,93 +571,78 @@
         isRewardUnlocked,
         stampsFilled,
         nextOrderInCycle,
-        remainingAfterNext,
         remainingBeforeNext
       };
     }
 
-    function getSavedNameForPhone(rawPhone) {
-      const norm = normalizePhone(rawPhone);
-      if (!norm) return "";
-      return (remoteCustomerNames[norm] || (state.namesByPhone && state.namesByPhone[norm]) || "").trim();
-    }
-
-    function getSavedAddressForPhone(rawPhone) {
-      const norm = normalizePhone(rawPhone);
-      if (!norm) return "";
-      return (remoteCustomerAddresses[norm] || (state.addressesByPhone && state.addressesByPhone[norm]) || "").trim();
-    }
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    // E-Tablodan Canlı Menü, Merkezi Sadakat Puanları ve Kayıtlı Müşteri İsimlerini Yükle
-    async function syncFromSheet() {
+    // 1. E-Tablodan YALNIZCA herkese açık menü ve işletme ayarlarını çek (Hiçbir kişisel veri indirilmez!)
+    async function syncPublicMenu() {
       try {
-        const res = await fetch(SCRIPT_URL + "?action=init&t=" + Date.now(), {
+        const res = await fetch(SCRIPT_URL + "?action=menu&t=" + Date.now(), {
           method: "GET",
           redirect: "follow"
         });
         const data = await res.json();
         if (!data || !data.ok) return;
 
-        isRemoteSynced = true;
-        if (data.loyalty && typeof data.loyalty === "object") {
-          Object.keys(data.loyalty).forEach(k => {
-            const norm = normalizePhone(k);
-            if (norm) remoteLoyaltyMap[norm] = Number(data.loyalty[k]) || 0;
-          });
-        }
-        if (data.names && typeof data.names === "object") {
-          Object.keys(data.names).forEach(k => {
-            const norm = normalizePhone(k);
-            if (norm && data.names[k]) remoteCustomerNames[norm] = String(data.names[k]).trim();
-          });
-        }
-        if (data.addresses && typeof data.addresses === "object") {
-          Object.keys(data.addresses).forEach(k => {
-            const norm = normalizePhone(k);
-            if (norm && data.addresses[k]) remoteCustomerAddresses[norm] = String(data.addresses[k]).trim();
-          });
+        if (data.config && typeof data.config === "object") {
+          CONFIG = { ...CONFIG, ...data.config };
+          document.getElementById("storeMetaText").textContent =
+            `${String(CONFIG.openHour).padStart(2, "0")}:00 – ${String(CONFIG.closeHour).padStart(2, "0")}:00 • İtalyan Makarna & Sos Barı`;
+          checkOperatingHours();
         }
 
         if (Array.isArray(data.menu) && data.menu.length > 0) {
           buildDynamicMenu(data.menu);
         }
-
-        autoFillCustomerByPhone(state.phone, false);
-        renderLoyalty();
         render();
       } catch (err) {
-        console.warn("E-Tablo senkronizasyonu bekleniyor:", err);
+        console.warn("Menü senkronizasyonu bekleniyor:", err);
       }
     }
 
-    // Telefon numarası girildiğinde kayıtlı isim (ve varsa kayıtlı adres) otomatik gelsin
-    function autoFillCustomerByPhone(rawPhone, forceOverwrite) {
+    // 2. Tekil Müşteri Sadakat Puanı Sorgusu (Sadece geçerli numara girildiğinde yalnızca sayı döner)
+    async function fetchLoyaltyForSinglePhone(rawPhone) {
+      if (!isValidTrMobile(rawPhone)) {
+        serverVerifiedCompletedCount = null;
+        renderLoyalty();
+        render();
+        return;
+      }
       const norm = normalizePhone(rawPhone);
-      if (!norm || norm.length < 10) return;
+      try {
+        const res = await fetch(SCRIPT_URL + "?action=loyalty&phone=" + encodeURIComponent(norm) + "&t=" + Date.now(), {
+          method: "GET",
+          redirect: "follow"
+        });
+        const data = await res.json();
+        if (data && data.ok && normalizePhone(state.phone) === norm) {
+          serverVerifiedCompletedCount = Number(data.completedOrders) || 0;
+          renderLoyalty();
+          render();
+        }
+      } catch (e) {
+        console.warn("Sadakat puanı sorgulanamadı:", e);
+      }
+    }
 
-      const knownName = getSavedNameForPhone(norm);
+    // Cihaz içi (localStorage) profil hatırlama — sunucudan kişisel veri çekilmez
+    function loadLocalProfileForPhone(rawPhone) {
+      if (!isValidTrMobile(rawPhone)) return;
+      const norm = normalizePhone(rawPhone);
+      const prof = state.localProfiles && state.localProfiles[norm];
+      if (!prof) return;
+
       const nameInput = document.getElementById("delivNameInput");
-      if (knownName && (forceOverwrite || !nameInput.value.trim() || lastAutoFilledPhone !== norm)) {
-        nameInput.value = knownName;
-        state.delivName = knownName;
-      }
-
-      const knownAddr = getSavedAddressForPhone(norm);
       const addrInput = document.getElementById("addressInput");
-      if (knownAddr && (forceOverwrite || !addrInput.value.trim())) {
-        addrInput.value = knownAddr;
-        state.address = knownAddr;
+      if (prof.name && !nameInput.value.trim()) {
+        nameInput.value = prof.name;
+        state.delivName = prof.name;
       }
-
-      lastAutoFilledPhone = norm;
+      if (prof.address && !addrInput.value.trim()) {
+        addrInput.value = prof.address;
+        state.address = prof.address;
+      }
       saveState();
     }
 
@@ -615,21 +668,27 @@
         html += `<h2 class="section-heading">${g.title} <span>(${g.list.length} Ürün)</span></h2>`;
 
         g.list.forEach(item => {
-          const imgEncoded = item.img ? encodeURI(item.img) : "";
-          const mediaHtml = imgEncoded
-            ? `<div class="product-right zoomable" onclick="openLightbox(this.closest('.product-row'))">
-                 <img src="${imgEncoded}" alt="${escapeHtml(item.name)}" onerror="this.parentElement.classList.remove('zoomable');this.parentElement.innerHTML='<span class=placeholder-icon>${g.fallbackIcon}</span>'">
+          const safeId = escapeHtml(item.id);
+          const safeName = escapeHtml(item.name);
+          const safeDesc = escapeHtml(item.desc);
+          const safeTag = escapeHtml(item.tag);
+          const priceNum = Number(item.price) || 0;
+          const imgUrl = ensureImageExt(item.img);
+
+          const mediaHtml = imgUrl
+            ? `<div class="product-right zoomable">
+                 <img src="${imgUrl}" alt="${safeName}" onerror="this.parentElement.classList.remove('zoomable');this.parentElement.innerHTML='<span class=placeholder-icon>${g.fallbackIcon}</span>'">
                  <span class="zoom-hint">&#128269;</span>
                </div>`
             : `<div class="product-right"><span class="placeholder-icon">${g.fallbackIcon}</span></div>`;
 
           html += `
-            <div class="product-row" data-id="${escapeHtml(item.id)}" data-cat="${escapeHtml(catKey)}" data-name="${escapeHtml(item.name)}" data-price="${Number(item.price) || 0}" data-img="${imgEncoded}">
+            <div class="product-row" data-id="${safeId}" data-cat="${escapeHtml(catKey)}" data-name="${safeName}" data-price="${priceNum}" data-img="${imgUrl}">
               <div class="product-left">
-                <div class="product-title">${escapeHtml(item.name)}</div>
-                <div class="desc-wrap"><div class="product-desc">${escapeHtml(item.desc)}</div></div>
-                <div class="action-price-row"><div class="ctrl"></div><span class="product-price">${Number(item.price) || 0} TL</span></div>
-                ${item.tag ? `<div class="product-tag">${escapeHtml(item.tag)}</div>` : ""}
+                <div class="product-title">${safeName}</div>
+                <div class="desc-wrap"><div class="product-desc">${safeDesc}</div></div>
+                <div class="action-price-row"><div class="ctrl"></div><span class="product-price">${priceNum} TL</span></div>
+                ${safeTag ? `<div class="product-tag">${safeTag}</div>` : ""}
               </div>
               ${mediaHtml}
             </div>`;
@@ -642,6 +701,28 @@
         initReadMore();
       }
     }
+
+    // Event Delegation: Tırnak/kesme işareti içeren ürün ID'lerinde bile güvenli tıklama
+    document.getElementById("menuContainer").addEventListener("click", (e) => {
+      const qtyBtn = e.target.closest("[data-action='qty']");
+      if (qtyBtn) {
+        const row = qtyBtn.closest(".product-row");
+        if (row) updateQty(row.dataset.id, Number(qtyBtn.dataset.delta));
+        return;
+      }
+      const zoomBox = e.target.closest(".product-right.zoomable");
+      if (zoomBox) {
+        const row = zoomBox.closest(".product-row");
+        if (row) openLightbox(row);
+      }
+    });
+
+    document.getElementById("modalList").addEventListener("click", (e) => {
+      const qtyBtn = e.target.closest("[data-action='qty']");
+      if (qtyBtn) {
+        updateQty(qtyBtn.dataset.id, Number(qtyBtn.dataset.delta));
+      }
+    });
 
     function initReadMore() {
       document.querySelectorAll(".desc-wrap").forEach(wrap => {
@@ -684,7 +765,7 @@
         btn.classList.add("pinned");
         btn.innerHTML = "&#9989; Canlı Konum İşaretlendi (Güncellemek İçin Dokun)";
         box.classList.add("show");
-        txt.innerHTML = `Konum hazır (${escapeHtml(state.locationCoords)}) • <a href="${escapeHtml(state.locationUrl)}" target="_blank">Haritada Gör</a>`;
+        txt.innerHTML = `Konum hazır (${escapeHtml(state.locationCoords)}) • <a href="${escapeHtml(state.locationUrl)}" target="_blank" rel="noopener">Haritada Gör</a>`;
       } else {
         btn.classList.remove("pinned");
         btn.innerHTML = "&#128205; Canlı Konumumu İşaretle (Kurye İçin)";
@@ -711,7 +792,7 @@
           btn.disabled = false;
           updateLocationUI();
         },
-        (err) => {
+        () => {
           btn.disabled = false;
           updateLocationUI();
           alert("Konum izni alınamadı. Tarayıcı ayarlarından konum izni verebilir veya açık adres tarifini yazabilirsiniz.");
@@ -728,7 +809,12 @@
     };
 
     function hydrateInputs() {
-      document.getElementById("tableInput").value = state.table || "";
+      const tableInput = document.getElementById("tableInput");
+      tableInput.value = state.table || "";
+      if (qrMasaParam) {
+        tableInput.readOnly = true;
+        document.getElementById("tableLabel").textContent = "Masa Numaranız (QR ile Otomatik Tanımlandı)";
+      }
       document.getElementById("phoneInput").value = state.phone || "";
       document.getElementById("delivNameInput").value = state.delivName || "";
       document.getElementById("addressInput").value = state.address || "";
@@ -758,56 +844,54 @@
         rightVal.textContent = "Masadan WhatsApp Siparişi";
       } else {
         leftLabel.textContent = "Eve Teslimat";
-        leftVal.textContent = "25 – 35 dk • Sıcak Paket";
+        leftVal.textContent = `Min. ${CONFIG.minDeliveryAmount} TL • 25 – 35 dk`;
         rightLabel.textContent = "Sadakat Avantajı";
-        rightVal.textContent = "10 Siparişe 11. Siparişte 1 Menü Bedava";
+        rightVal.textContent = "10 Onaylı Siparişe 11. Siparişte 1 Menü Bedava";
       }
       renderLoyalty();
     }
 
     function renderLoyalty() {
-      const cycle = getLoyaltyCycleState(state.phone);
+      const hasValidPhone = isValidTrMobile(state.phone);
+      const cycle = getLoyaltyCycleState();
       const { totalCompleted, isRewardUnlocked, stampsFilled, nextOrderInCycle, remainingBeforeNext } = cycle;
 
-      document.getElementById("loyaltyCounterText").textContent = isRewardUnlocked
-        ? "10/10 • Hediye Aktif!"
-        : `${stampsFilled} / 10`;
+      document.getElementById("loyaltyCounterText").textContent = !hasValidPhone
+        ? "0 / 10"
+        : (isRewardUnlocked ? "10/10 • Hediye Aktif!" : `${stampsFilled} / 10`);
 
       let html = "";
       for (let i = 1; i <= 11; i++) {
         const isRewardSlot = i === 11;
-        const isFilled = isRewardSlot ? isRewardUnlocked : (i <= stampsFilled);
+        const isFilled = hasValidPhone && (isRewardSlot ? isRewardUnlocked : (i <= stampsFilled));
         html += `<div class="stamp-dot ${isFilled ? "filled" : ""} ${isRewardSlot ? "reward" : ""}">${isRewardSlot ? "★" : i}</div>`;
       }
       document.getElementById("stampsRow").innerHTML = html;
 
       const subText = document.getElementById("loyaltySubText");
-      const rewardBox = document.getElementById("rewardBox");
       const liveBox = document.getElementById("liveLoyaltyBox");
-      const normPhone = normalizePhone(state.phone);
-      const knownName = getSavedNameForPhone(normPhone);
-      const greeting = knownName ? `Hoş geldiniz ${escapeHtml(knownName)}! ` : "";
       const resetNote = (totalCompleted >= 11 && stampsFilled === 0) ? " (Önceki hediye sonrası yeni kart başladı)" : "";
 
-      if (normPhone && normPhone.length >= 10) {
+      if (hasValidPhone && serverVerifiedCompletedCount !== null) {
         liveBox.classList.add("show");
         if (isRewardUnlocked) {
-          liveBox.innerHTML = `<strong style="color:var(--green)">&#127881; ${greeting}Sadakat Durumunuz: 10 / 10 Tamamlandı!</strong><br>Bu <strong>11. siparişinizde</strong> sepetteki 1 İmza Makarna ücretsiz uygulanıyor (sonraki siparişte kart sıfırlanır).`;
+          liveBox.innerHTML = `<strong style="color:var(--green)">&#127881; Onaylı Puanınız: 10 / 10 Tamamlandı!</strong><br>Bu <strong>11. siparişinizde</strong> sepetteki 1 İmza Makarna ücretsiz uygulanır (işletme onayı sonrası kart sıfırlanır).`;
         } else {
-          liveBox.innerHTML = `<strong style="color:var(--bordo)">&#127837; ${greeting}Kayıtlı Puanınız: ${stampsFilled} / 10${resetNote}</strong><br>Bu yeni döngüdeki <strong>${nextOrderInCycle}. siparişiniz</strong> olacak (11. siparişteki hediye menüye <strong>${remainingBeforeNext} sipariş</strong> kaldı).`;
+          liveBox.innerHTML = `<strong style="color:var(--bordo)">&#127837; Onaylı Puanınız: ${stampsFilled} / 10${resetNote}</strong><br>Bu yeni döngüdeki <strong>${nextOrderInCycle}. siparişiniz</strong> olacak (işletme onayladığında hediye menüye <strong>${remainingBeforeNext - 1} sipariş</strong> kalacak).`;
         }
+      } else if (state.phone.trim().length > 0 && !hasValidPhone) {
+        liveBox.classList.add("show");
+        liveBox.innerHTML = `<span style="color:var(--warn-ink)">&#9888; Lütfen 05XX XXX XX XX formatında 11 haneli geçerli bir cep telefonu numarası girin.</span>`;
       } else {
         liveBox.classList.remove("show");
       }
 
-      if (isRewardUnlocked) {
-        subText.innerHTML = `<strong style="color:var(--green)">Tebrikler! 10 siparişi tamamladınız. Bu (11.) siparişinizde 1 İmza Makarna ÜCRETSİZ!</strong>`;
-        rewardBox.style.display = "block";
+      if (hasValidPhone && isRewardUnlocked) {
+        subText.innerHTML = `<strong style="color:var(--green)">Tebrikler! 10 onaylı siparişi tamamladınız. Bu (11.) siparişinizde 1 İmza Makarna ÜCRETSİZ!</strong>`;
       } else {
-        subText.textContent = normPhone
-          ? `${knownName ? knownName + " • " : ""}Mevcut Puan: ${stampsFilled}/10${resetNote} • Hediye menüye ${remainingBeforeNext} sipariş kaldı.`
-          : "Eve teslimat siparişlerinizde telefon numaranız sadakat kimliğiniz olarak kullanılır (10 sipariş sonrası 11. siparişte 1 menü ücretsiz).";
-        rewardBox.style.display = "none";
+        subText.textContent = (hasValidPhone && serverVerifiedCompletedCount !== null)
+          ? `Onaylı Puan: ${stampsFilled}/10${resetNote} • Hediye menüye ${remainingBeforeNext} sipariş kaldı.`
+          : "Eve teslimat siparişleriniz işletme tarafından onaylandığında puanınız işlenir.";
       }
     }
 
@@ -815,6 +899,7 @@
       const rows = getRows();
       let count = 0;
       let subtotal = 0;
+      let hasMainDish = false;
       let highestMainPrice = 0;
       let highestMainName = "";
 
@@ -825,19 +910,43 @@
         if (qty > 0) {
           count += qty;
           subtotal += price * qty;
-          if (row.dataset.cat === "main" && price > highestMainPrice) {
-            highestMainPrice = price;
-            highestMainName = row.dataset.name;
+          if (row.dataset.cat === "main") {
+            hasMainDish = true;
+            if (price > highestMainPrice) {
+              highestMainPrice = price;
+              highestMainName = row.dataset.name;
+            }
           }
         }
       });
 
-      const cycle = getLoyaltyCycleState(state.phone);
-      const isRewardApplicable = state.mode === "eve" && cycle.isRewardUnlocked && highestMainPrice > 0;
+      const hasValidPhone = isValidTrMobile(state.phone);
+      const cycle = getLoyaltyCycleState();
+      // Hediye indirimi YALNIZCA geçerli numara varsa, 10 onaylı sipariş tamamlandıysa VE sepette en az 1 ana yemek varsa uygulanır!
+      const isRewardApplicable = state.mode === "eve" && hasValidPhone && cycle.isRewardUnlocked && hasMainDish && highestMainPrice > 0;
       const discount = isRewardApplicable ? highestMainPrice : 0;
-      const finalTotal = Math.max(0, subtotal - discount);
+      const afterDiscount = Math.max(0, subtotal - discount);
 
-      return { count, subtotal, discount, finalTotal, highestMainName, isRewardApplicable, cycle };
+      // Teslimat ücreti hesabı (ücretsiz teslimat barajı altındaysa eklenir)
+      const deliveryFee = (state.mode === "eve" && afterDiscount > 0 && afterDiscount < CONFIG.freeDeliveryThreshold)
+        ? Number(CONFIG.deliveryFee || 0)
+        : 0;
+
+      const finalTotal = afterDiscount + deliveryFee;
+      const isBelowMinDelivery = (state.mode === "eve" && subtotal > 0 && subtotal < CONFIG.minDeliveryAmount);
+
+      return {
+        count,
+        subtotal,
+        discount,
+        deliveryFee,
+        finalTotal,
+        hasMainDish,
+        highestMainName,
+        isRewardApplicable,
+        isBelowMinDelivery,
+        cycle
+      };
     }
 
     function render() {
@@ -847,9 +956,9 @@
         const qty = state.cart[id] || 0;
         const ctrl = row.querySelector(".ctrl");
         if (qty === 0) {
-          ctrl.innerHTML = `<button class="plus-btn" onclick="updateQty('${id}', 1)">+</button>`;
+          ctrl.innerHTML = `<button type="button" class="plus-btn" data-action="qty" data-delta="1">+</button>`;
         } else {
-          ctrl.innerHTML = `<div class="qty-pill"><button onclick="updateQty('${id}', -1)">&minus;</button><span>${qty}</span><button onclick="updateQty('${id}', 1)">+</button></div>`;
+          ctrl.innerHTML = `<div class="qty-pill"><button type="button" data-action="qty" data-delta="-1">&minus;</button><span>${qty}</span><button type="button" data-action="qty" data-delta="1">+</button></div>`;
         }
       });
 
@@ -867,6 +976,36 @@
         const modeTag = state.mode === "masa" ? "Masa" : "Eve Teslimat";
         document.getElementById("cartLabel").textContent = `Sepeti Gör (${modeTag})`;
       }
+
+      // Hediye hak edilmiş ama sepette makarna yoksa (ör. sadece su varsa) doğru uyarıyı göster
+      const rewardBox = document.getElementById("rewardBox");
+      const rewardNoMainBox = document.getElementById("rewardNoMainBox");
+      if (state.mode === "eve" && isValidTrMobile(state.phone) && calc.cycle.isRewardUnlocked) {
+        if (calc.hasMainDish) {
+          rewardBox.style.display = "block";
+          rewardNoMainBox.style.display = "none";
+        } else {
+          rewardBox.style.display = "none";
+          rewardNoMainBox.style.display = "block";
+        }
+      } else {
+        rewardBox.style.display = "none";
+        rewardNoMainBox.style.display = "none";
+      }
+
+      // Minimum teslimat tutarı uyarısı
+      const minWarn = document.getElementById("minOrderWarn");
+      const submitBtn = document.getElementById("waSendBtn");
+      if (calc.isBelowMinDelivery) {
+        const diff = CONFIG.minDeliveryAmount - calc.subtotal;
+        minWarn.textContent = `⚠️ Eve teslimat minimum sipariş tutarı ${CONFIG.minDeliveryAmount} TL'dir. Sepetinize ${diff} TL daha ürün ekleyin.`;
+        minWarn.classList.add("show");
+        submitBtn.disabled = true;
+      } else {
+        minWarn.classList.remove("show");
+        if (!isSubmittingOrder) submitBtn.disabled = false;
+      }
+
       renderModal(calc);
       saveState();
     }
@@ -881,29 +1020,35 @@
     function renderModal(calc) {
       const rows = getRows();
       document.getElementById("modalList").innerHTML = rows.map(row => {
-        const id = row.dataset.id, qty = state.cart[id] || 0;
+        const id = row.dataset.id;
+        const qty = state.cart[id] || 0;
         if (!qty) return "";
         const price = Number(row.dataset.price);
-        return `<div class="cart-line"><div><strong>${row.dataset.name}</strong><br><small style="color:var(--muted)">${qty} x ${price} TL = ${qty * price} TL</small></div><div class="qty-pill"><button onclick="updateQty('${id}', -1)">&minus;</button><span>${qty}</span><button onclick="updateQty('${id}', 1)">+</button></div></div>`;
+        const safeId = escapeHtml(id);
+        const safeName = escapeHtml(row.dataset.name);
+        return `<div class="cart-line"><div><strong>${safeName}</strong><br><small style="color:var(--muted)">${qty} x ${price} TL = ${qty * price} TL</small></div><div class="qty-pill"><button type="button" data-action="qty" data-id="${safeId}" data-delta="-1">&minus;</button><span>${qty}</span><button type="button" data-action="qty" data-id="${safeId}" data-delta="1">+</button></div></div>`;
       }).join("");
 
       const box = document.getElementById("priceSummaryBox");
-      if (calc.discount > 0) {
-        box.innerHTML = `
-          <div class="summary-line"><span>Ara Toplam</span><span>${calc.subtotal} TL</span></div>
-          <div class="summary-line discount"><span>11. Sipariş Hediyesi (1x ${calc.highestMainName})</span><span>-${calc.discount} TL</span></div>
-          <div class="summary-line final"><span>Ödenecek Net Tutar</span><span>${calc.finalTotal} TL</span></div>
-        `;
+      let summaryHtml = "";
+      if (calc.discount > 0 || calc.deliveryFee > 0) {
+        summaryHtml += `<div class="summary-line"><span>Ara Toplam</span><span>${calc.subtotal} TL</span></div>`;
+        if (calc.discount > 0) {
+          summaryHtml += `<div class="summary-line discount"><span>11. Sipariş Hediyesi (1x ${escapeHtml(calc.highestMainName)})</span><span>-${calc.discount} TL</span></div>`;
+        }
+        if (calc.deliveryFee > 0) {
+          summaryHtml += `<div class="summary-line"><span>Teslimat Ücreti</span><span>+${calc.deliveryFee} TL</span></div>`;
+        }
+        summaryHtml += `<div class="summary-line final"><span>Ödenecek Net Tutar</span><span>${calc.finalTotal} TL</span></div>`;
       } else {
-        box.innerHTML = `
-          <div class="summary-line final" style="border-top:none;padding-top:0;margin-top:0;"><span>Toplam Tutar</span><span>${calc.finalTotal} TL</span></div>
-        `;
+        summaryHtml += `<div class="summary-line final" style="border-top:none;padding-top:0;margin-top:0;"><span>Toplam Tutar</span><span>${calc.finalTotal} TL</span></div>`;
       }
+      box.innerHTML = summaryHtml;
     }
 
     function closeCart() { document.getElementById("cartModal").classList.remove("open"); }
     document.getElementById("openCartBtn").onclick = () => {
-      syncFromSheet();
+      if (isValidTrMobile(state.phone)) fetchLoyaltyForSinglePhone(state.phone);
       document.getElementById("cartModal").classList.add("open");
     };
     document.getElementById("clearCartBtn").onclick = () => {
@@ -932,63 +1077,76 @@
     };
     bindInput("tableInput", "table");
     bindInput("phoneInput", "phone", (val) => {
-      autoFillCustomerByPhone(val, true);
+      loadLocalProfileForPhone(val);
       renderLoyalty();
       render();
+      clearTimeout(loyaltyLookupTimer);
+      loyaltyLookupTimer = setTimeout(() => fetchLoyaltyForSinglePhone(val), 450);
     });
     bindInput("delivNameInput", "delivName");
     bindInput("addressInput", "address");
     bindInput("noteInput", "note");
 
-    async function postOrderToSheet(payload) {
+    // Arka planda E-Tabloya gönderim (Fire-and-forget + İdempotency sipariş anahtarı ile çift kayıt koruması)
+    function sendOrderInBackground(payload) {
       try {
-        const res = await fetch(SCRIPT_URL, {
+        const bodyStr = JSON.stringify(payload);
+        if (navigator.sendBeacon) {
+          const blob = new Blob([bodyStr], { type: "text/plain;charset=utf-8" });
+          const queued = navigator.sendBeacon(SCRIPT_URL, blob);
+          if (queued) return;
+        }
+        fetch(SCRIPT_URL, {
           method: "POST",
-          redirect: "follow",
+          mode: "no-cors",
+          keepalive: true,
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        return data && data.orderNo ? data.orderNo : "";
-      } catch (e) {
-        try {
-          await fetch(SCRIPT_URL, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(payload)
-          });
-        } catch (err2) {}
-        return "";
-      }
+          body: bodyStr
+        }).catch(() => {});
+      } catch (e) {}
     }
 
-    document.getElementById("waSendBtn").onclick = async () => {
+    document.getElementById("waSendBtn").onclick = () => {
+      if (isSubmittingOrder) return;
       const calc = calculateTotals();
       if (calc.count === 0) return;
 
-      const btn = document.getElementById("waSendBtn");
+      if (calc.isBelowMinDelivery) {
+        alert(`Eve teslimat için minimum sipariş tutarı ${CONFIG.minDeliveryAmount} TL'dir.`);
+        return;
+      }
+
       const rows = getRows();
       const lines = [];
+      const cartItemsPayload = [];
       rows.forEach(row => {
-        const id = row.dataset.id, qty = state.cart[id] || 0;
+        const id = row.dataset.id;
+        const qty = state.cart[id] || 0;
         if (qty > 0) {
-          const sub = Number(row.dataset.price) * qty;
+          const unitPrice = Number(row.dataset.price);
+          const sub = unitPrice * qty;
           lines.push(`• ${qty}x ${row.dataset.name} (${sub} TL)`);
+          cartItemsPayload.push({ id, name: row.dataset.name, cat: row.dataset.cat, qty, unitPrice });
         }
       });
 
-      let header = "*LINGUINE • MASA SİPARİŞİ*";
+      // Her sipariş tıklaması için benzersiz tekil kod (Çift kayıt önleyici)
+      const orderRef = "LNG-" + Date.now().toString(36).toUpperCase() + "-" + Math.random().toString(36).substring(2, 5).toUpperCase();
+
+      let header = `*LINGUINE • MASA SİPARİŞİ* (${orderRef})`;
       let details = "";
       let priceBlock = `*Toplam Tutar:* ${calc.finalTotal} TL`;
       let sheetPayload = {
+        orderRef,
         modeLabel: state.mode === "masa" ? "Masadayım" : "Eve Teslimat",
         location: "",
         phone: "",
         name: "",
+        cartItems: cartItemsPayload,
         items: lines.join(" | "),
         subtotal: calc.subtotal,
         discount: calc.discount,
+        deliveryFee: calc.deliveryFee,
         finalTotal: calc.finalTotal,
         payMethod: state.mode === "masa" ? "Masada Ödeme" : state.payMethod,
         note: state.note.trim()
@@ -1000,45 +1158,49 @@
         details = "*Masa No:* " + table;
         sheetPayload.location = table;
       } else {
+        if (!isValidTrMobile(state.phone)) {
+          alert("Lütfen 05XX XXX XX XX formatında geçerli bir cep telefonu numarası girin.");
+          document.getElementById("phoneInput").focus();
+          return;
+        }
         const normPhone = normalizePhone(state.phone);
         const dname = state.delivName.trim();
         const addr = state.address.trim();
 
-        if (!normPhone || normPhone.length < 10) {
-          alert("Lütfen geçerli bir telefon numarası girin (Sadakat puanlarınız bu numaraya işlenir).");
-          document.getElementById("phoneInput").focus();
-          return;
-        }
         if (!dname || !addr) {
           alert("Lütfen adınızı ve açık teslimat adresinizi girin.");
           return;
         }
 
-        const cycle = getLoyaltyCycleState(normPhone);
+        const cycle = getLoyaltyCycleState();
         const isEleventhFree = calc.isRewardApplicable;
 
-        header = "*LINGUINE • EVE TESLİMAT SİPARİŞİ*";
-        if (cycle.isRewardUnlocked) {
-          if (isEleventhFree) {
-            priceBlock = `*Ara Toplam:* ${calc.subtotal} TL` + NL +
-                         `*11. Sipariş Hediyesi (1x ${calc.highestMainName}):* -${calc.discount} TL` + NL +
-                         `*Ödenecek Net Tutar:* ${calc.finalTotal} TL`;
-            details = `*Telefon (Sadakat No):* ${normPhone}` + NL +
-                      `*Sadakat Puanı:* 11. SİPARİŞ HEDİYESİ KULLANILDI (1 Menü Ücretsiz! Yeni siparişle kart 0/10 olarak sıfırlanır)`;
-          } else {
-            // 10/10 doluydu ama sepette ana yemek yoktu; 11. sipariş yine döngüyü tamamlar ve sayaç sıfırlanır
-            details = `*Telefon (Sadakat No):* ${normPhone}` + NL +
-                      `*Sadakat Puanı:* 11. Sipariş Tamamlandı (Kart sıfırlandı: 0 / 10 • Yeni hediyeye 10 sipariş kaldı)`;
+        header = `*LINGUINE • EVE TESLİMAT SİPARİŞİ* (${orderRef})`;
+        if (calc.discount > 0 || calc.deliveryFee > 0) {
+          priceBlock = `*Ara Toplam:* ${calc.subtotal} TL`;
+          if (calc.discount > 0) {
+            priceBlock += NL + `*11. Sipariş Hediyesi (1x ${calc.highestMainName}):* -${calc.discount} TL`;
           }
-        } else {
-          // 1..10 arası siparişler (12. sipariş yeni döngüde 1/10 olur ve hediyeye 9 sipariş kaldı der)
-          const newStampCount = cycle.nextOrderInCycle; // 1..10
-          const leftToReward = 10 - newStampCount;
-          const statusSuffix = leftToReward === 0
-            ? "10 / 10 TAMAMLANDI! Bir sonraki (11.) siparişinizde 1 Menü ÜCRETSİZ!"
-            : `${newStampCount} / 10 (Ücretsiz menüye ${leftToReward} sipariş kaldı)`;
+          if (calc.deliveryFee > 0) {
+            priceBlock += NL + `*Teslimat Ücreti:* +${calc.deliveryFee} TL`;
+          }
+          priceBlock += NL + `*Ödenecek Net Tutar:* ${calc.finalTotal} TL`;
+        }
+
+        if (isEleventhFree) {
           details = `*Telefon (Sadakat No):* ${normPhone}` + NL +
-                    `*Sadakat Puanı:* ${statusSuffix}`;
+                    `*Sadakat Durumu:* 11. SİPARİŞ HEDİYESİ KULLANILDI (1 Menü Ücretsiz • İşletme onayı sonrası kart sıfırlanır)`;
+        } else if (cycle.isRewardUnlocked && !calc.hasMainDish) {
+          details = `*Telefon (Sadakat No):* ${normPhone}` + NL +
+                    `*Sadakat Durumu:* 10/10 Hediye Hakkı Mevcut (Sepette ana yemek olmadığı için kullanılmadı)`;
+        } else {
+          const pendingCount = cycle.nextOrderInCycle;
+          const leftAfterConfirm = 10 - pendingCount;
+          const statusSuffix = leftAfterConfirm === 0
+            ? `Mevcut ${cycle.stampsFilled}/10 (Bu sipariş onaylandığında 10/10 tamamlanacak!)`
+            : `Mevcut ${cycle.stampsFilled}/10 (Bu sipariş onaylandığında ${pendingCount}/10 olacak)`;
+          details = `*Telefon (Sadakat No):* ${normPhone}` + NL +
+                    `*Sadakat Durumu:* ${statusSuffix}`;
         }
 
         details += NL + "*Müşteri:* " + dname;
@@ -1052,48 +1214,70 @@
         sheetPayload.name = dname;
         sheetPayload.location = state.locationUrl ? `${addr} | Konum: ${state.locationUrl}` : addr;
 
-        const nextTotal = cycle.totalCompleted + 1;
-        if (!state.loyaltyByPhone) state.loyaltyByPhone = {};
-        if (!state.namesByPhone) state.namesByPhone = {};
-        if (!state.addressesByPhone) state.addressesByPhone = {};
-        state.loyaltyByPhone[normPhone] = nextTotal;
-        state.namesByPhone[normPhone] = dname;
-        state.addressesByPhone[normPhone] = addr;
-        remoteLoyaltyMap[normPhone] = nextTotal;
-        remoteCustomerNames[normPhone] = dname;
-        remoteCustomerAddresses[normPhone] = addr;
+        // Ad ve adresi YALNIZCA müşterinin kendi cihazında hatırla
+        if (!state.localProfiles) state.localProfiles = {};
+        state.localProfiles[normPhone] = { name: dname, address: addr };
       }
 
-      btn.disabled = true;
-      btn.textContent = "Sipariş Kaydediliyor...";
-      const orderNo = await postOrderToSheet(sheetPayload);
-      btn.disabled = false;
-      btn.textContent = "WhatsApp ile Siparişi Gönder";
+      isSubmittingOrder = true;
+      let msg = header + NL + NL + lines.join(NL) + NL + NL + priceBlock + NL + details;
+      if (state.note.trim()) msg += NL + "*Sipariş Notu:* " + state.note.trim();
 
-      if (orderNo) {
-        header += ` (${orderNo})`;
+      const waUrl = "https://wa.me/" + WHATSAPP_NO + "?text=" + encodeURIComponent(msg);
+
+      // 1. ÖNCE tıklama anında doğrudan WhatsApp'ı aç (Pop-up engelleyiciye asla takılmaz!)
+      const waWin = window.open(waUrl, "_blank");
+      if (!waWin) {
+        window.location.href = waUrl;
       }
 
+      // 2. Arka planda E-Tabloya "Onay Bekliyor" olarak gönder
+      sendOrderInBackground(sheetPayload);
+
+      // 3. Sepeti temizle (Kişisel profil bilgileri cihazda kalır)
       state.cart = {};
       saveState();
       renderLoyalty();
       render();
 
-      let msg = header + NL + NL + lines.join(NL) + NL + NL + priceBlock + NL + details;
-      if (state.note.trim()) msg += NL + "*Sipariş Notu:* " + state.note.trim();
-      window.open("https://wa.me/" + WHATSAPP_NO + "?text=" + encodeURIComponent(msg), "_blank");
+      setTimeout(() => { isSubmittingOrder = false; }, 1200);
     };
 
+    // Arama (Türkçe büyük/küçük harf duyarsız + boş sonuç mesajı + boş kategori gizleme)
     document.getElementById("searchToggle").onclick = () => {
       const wrap = document.getElementById("searchWrap");
       wrap.classList.toggle("active");
-      if (wrap.classList.contains("active")) document.getElementById("searchInput").focus();
-      else { document.getElementById("searchInput").value = ""; getRows().forEach(r => r.style.display = "flex"); }
+      if (wrap.classList.contains("active")) {
+        document.getElementById("searchInput").focus();
+      } else {
+        document.getElementById("searchInput").value = "";
+        filterMenu("");
+      }
     };
-    document.getElementById("searchInput").oninput = (e) => {
-      const q = e.target.value.toLowerCase().trim();
-      getRows().forEach(r => { r.style.display = r.innerText.toLowerCase().includes(q) ? "flex" : "none"; });
-    };
+
+    function filterMenu(rawQuery) {
+      const q = normalizeTr(rawQuery.trim());
+      let totalVisible = 0;
+
+      document.querySelectorAll(".menu-section").forEach(section => {
+        let sectionVisible = 0;
+        section.querySelectorAll(".product-row").forEach(row => {
+          const text = normalizeTr(row.innerText);
+          const match = !q || text.includes(q);
+          row.style.display = match ? "flex" : "none";
+          if (match) {
+            sectionVisible++;
+            totalVisible++;
+          }
+        });
+        section.style.display = sectionVisible > 0 ? "block" : "none";
+      });
+
+      document.getElementById("searchEmpty").classList.toggle("show", totalVisible === 0);
+    }
+
+    document.getElementById("searchInput").oninput = (e) => filterMenu(e.target.value);
+
     document.getElementById("shareBtn").onclick = () => {
       if (navigator.share) navigator.share({ title: "Linguine • Dijital Menü", url: window.location.href });
       else { navigator.clipboard?.writeText(window.location.href); alert("Menü bağlantısı kopyalandı!"); }
@@ -1102,11 +1286,15 @@
       link.onclick = () => { document.querySelectorAll(".tab-link").forEach(l => l.classList.remove("active")); link.classList.add("active"); };
     });
 
+    checkOperatingHours();
     initReadMore();
     hydrateInputs();
     applyModeUI();
     render();
-    syncFromSheet();
+    syncPublicMenu();
+    if (isValidTrMobile(state.phone)) {
+      fetchLoyaltyForSinglePhone(state.phone);
+    }
   </script>
 </body>
 </html>

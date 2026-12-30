@@ -137,6 +137,7 @@
 
     .reward-alert { background: rgba(31, 122, 76, 0.12); border: 1px solid var(--green); color: var(--green); padding: 11px 12px; border-radius: 12px; font-size: 12.5px; font-weight: 700; margin-top: 10px; }
     .wa-submit { width: 100%; background: var(--green); color: #fff; border: none; border-radius: 14px; padding: 15px; font-size: 15.5px; font-weight: 700; margin-top: 16px; cursor: pointer; }
+    .wa-submit:disabled { opacity: 0.65; cursor: wait; }
 
     /* Görsel Büyütme Popup (Lightbox) */
     .lightbox-bg { position: fixed; inset: 0; background: rgba(18, 17, 16, 0.88); z-index: 80; display: none; align-items: center; justify-content: center; padding: 20px; }
@@ -213,114 +214,117 @@
       <a href="#icecekler" class="tab-link">Soğuk İçecekler</a>
     </nav>
 
-    <!-- İMZA MAKARNALAR -->
-    <section class="menu-section" id="makarnalar">
-      <h2 class="section-heading">İmza Makarnalar <span>(4 Ürün)</span></h2>
+    <!-- DİNAMİK MENÜ KONTEYNERLERİ (E-Tablodan güncellenir, çevrimdışı ise yedek menü açılır) -->
+    <div id="menuContainer">
+      <!-- İMZA MAKARNALAR -->
+      <section class="menu-section" id="makarnalar">
+        <h2 class="section-heading">İmza Makarnalar <span>(4 Ürün)</span></h2>
 
-      <div class="product-row" data-id="alfredo" data-cat="main" data-name="Linguine Alfredo" data-price="210" data-img="Linguine%20Alfredo">
-        <div class="product-left">
-          <div class="product-title">Linguine Alfredo</div>
-          <div class="desc-wrap">
-            <div class="product-desc">İpeksi krema, tereyağında sotelenmiş taze kültür mantarı, taze çekilmiş tane karabiber, sarımsak aroması ve 24 ay yıllanmış rendelenmiş parmesan peyniri ile günlük taze linguine makarnanın uyumu.</div>
+        <div class="product-row" data-id="alfredo" data-cat="main" data-name="Linguine Alfredo" data-price="210" data-img="Linguine%20Alfredo">
+          <div class="product-left">
+            <div class="product-title">Linguine Alfredo</div>
+            <div class="desc-wrap">
+              <div class="product-desc">İpeksi krema, tereyağında sotelenmiş taze kültür mantarı, taze çekilmiş tane karabiber, sarımsak aroması ve 24 ay yıllanmış rendelenmiş parmesan peyniri ile günlük taze linguine makarnanın uyumu.</div>
+            </div>
+            <div class="action-price-row"><div class="ctrl"></div><span class="product-price">210 TL</span></div>
+            <div class="product-tag">&#9733; En Çok Tercih Edilen</div>
           </div>
-          <div class="action-price-row"><div class="ctrl"></div><span class="product-price">210 TL</span></div>
-          <div class="product-tag">&#9733; En Çok Tercih Edilen</div>
-        </div>
-        <div class="product-right zoomable" onclick="openLightbox(this.closest('.product-row'))">
-          <img src="Linguine%20Alfredo" alt="Linguine Alfredo" onerror="this.parentElement.classList.remove('zoomable');this.parentElement.innerHTML='<span class=placeholder-icon>&#127837;</span>'">
-          <span class="zoom-hint">&#128269;</span>
-        </div>
-      </div>
-
-      <div class="product-row" data-id="pesto" data-cat="main" data-name="Linguine Pesto" data-price="195" data-img="Linguine%20Pesto">
-        <div class="product-left">
-          <div class="product-title">Linguine Pesto</div>
-          <div class="desc-wrap">
-            <div class="product-desc">Taze fesleğen yaprakları, hafif kavrulmuş dolmalık fıstık, soğuk sıkım sızma zeytinyağı, sarımsak ve yıllanmış parmesan ile hazırlanan aromatik Cenova usulü taze pesto soslu linguine.</div>
+          <div class="product-right zoomable" onclick="openLightbox(this.closest('.product-row'))">
+            <img src="Linguine%20Alfredo" alt="Linguine Alfredo" onerror="this.parentElement.classList.remove('zoomable');this.parentElement.innerHTML='<span class=placeholder-icon>&#127837;</span>'">
+            <span class="zoom-hint">&#128269;</span>
           </div>
-          <div class="action-price-row"><div class="ctrl"></div><span class="product-price">195 TL</span></div>
-          <div class="product-tag">&#127807; Taze Fesleğenli</div>
         </div>
-        <div class="product-right zoomable" onclick="openLightbox(this.closest('.product-row'))">
-          <img src="Linguine%20Pesto" alt="Linguine Pesto" onerror="this.parentElement.classList.remove('zoomable');this.parentElement.innerHTML='<span class=placeholder-icon>&#127837;</span>'">
-          <span class="zoom-hint">&#128269;</span>
-        </div>
-      </div>
 
-      <div class="product-row" data-id="bolognese" data-cat="main" data-name="Linguine Bolognese" data-price="235" data-img="Linguine%20Bolognese">
-        <div class="product-left">
-          <div class="product-title">Linguine Bolognese</div>
-          <div class="desc-wrap">
-            <div class="product-desc">Kısık ateşte uzun süre pişirilmiş %100 dana kıymalı geleneksel İtalyan domates sosu, ince doğranmış kereviz sapı, havuç, soğan, aromatik otlar ve üzerinde yıllanmış parmesan.</div>
+        <div class="product-row" data-id="pesto" data-cat="main" data-name="Linguine Pesto" data-price="195" data-img="Linguine%20Pesto">
+          <div class="product-left">
+            <div class="product-title">Linguine Pesto</div>
+            <div class="desc-wrap">
+              <div class="product-desc">Taze fesleğen yaprakları, hafif kavrulmuş dolmalık fıstık, soğuk sıkım sızma zeytinyağı, sarımsak ve yıllanmış parmesan ile hazırlanan aromatik Cenova usulü taze pesto soslu linguine.</div>
+            </div>
+            <div class="action-price-row"><div class="ctrl"></div><span class="product-price">195 TL</span></div>
+            <div class="product-tag">&#127807; Taze Fesleğenli</div>
           </div>
-          <div class="action-price-row"><div class="ctrl"></div><span class="product-price">235 TL</span></div>
-          <div class="product-tag">&#128293; Ağır Ateş Ragù</div>
-        </div>
-        <div class="product-right zoomable" onclick="openLightbox(this.closest('.product-row'))">
-          <img src="Linguine%20Bolognese" alt="Linguine Bolognese" onerror="this.parentElement.classList.remove('zoomable');this.parentElement.innerHTML='<span class=placeholder-icon>&#127837;</span>'">
-          <span class="zoom-hint">&#128269;</span>
-        </div>
-      </div>
-
-      <div class="product-row" data-id="arrabbiata" data-cat="main" data-name="Linguine Arrabbiata" data-price="175" data-img="Linguine%20Arrabbiata">
-        <div class="product-left">
-          <div class="product-title">Linguine Arrabbiata</div>
-          <div class="desc-wrap">
-            <div class="product-desc">Taze sarımsak, kurutulmuş acı kırmızı biber, sızma zeytinyağı ve olgun domateslerle yüksek ateşte bağlanan canlı, dengeli acılığa sahip klasik Roma usulü domates sosu.</div>
+          <div class="product-right zoomable" onclick="openLightbox(this.closest('.product-row'))">
+            <img src="Linguine%20Pesto" alt="Linguine Pesto" onerror="this.parentElement.classList.remove('zoomable');this.parentElement.innerHTML='<span class=placeholder-icon>&#127837;</span>'">
+            <span class="zoom-hint">&#128269;</span>
           </div>
-          <div class="action-price-row"><div class="ctrl"></div><span class="product-price">175 TL</span></div>
-          <div class="product-tag">&#127798; Acı Severlere</div>
         </div>
-        <div class="product-right zoomable" onclick="openLightbox(this.closest('.product-row'))">
-          <img src="Linguine%20Arrabbiata" alt="Linguine Arrabbiata" onerror="this.parentElement.classList.remove('zoomable');this.parentElement.innerHTML='<span class=placeholder-icon>&#127837;</span>'">
-          <span class="zoom-hint">&#128269;</span>
-        </div>
-      </div>
-    </section>
 
-    <!-- EKSTRALAR -->
-    <section class="menu-section" id="ekstralar">
-      <h2 class="section-heading">Ekstralar <span>(2 Ürün)</span></h2>
-      <div class="product-row" data-id="eks-tavuk" data-cat="extra" data-name="Izgara Tavuk Dilimleri" data-price="55">
-        <div class="product-left">
-          <div class="product-title">Izgara Tavuk Dilimleri</div>
-          <div class="desc-wrap"><div class="product-desc">Özel baharat ve zeytinyağı ile marine edilip ızgarada mühürlenmiş sulu tavuk göğsü dilimleri.</div></div>
-          <div class="action-price-row"><div class="ctrl"></div><span class="product-price">55 TL</span></div>
+        <div class="product-row" data-id="bolognese" data-cat="main" data-name="Linguine Bolognese" data-price="235" data-img="Linguine%20Bolognese">
+          <div class="product-left">
+            <div class="product-title">Linguine Bolognese</div>
+            <div class="desc-wrap">
+              <div class="product-desc">Kısık ateşte uzun süre pişirilmiş %100 dana kıymalı geleneksel İtalyan domates sosu, ince doğranmış kereviz sapı, havuç, soğan, aromatik otlar ve üzerinde yıllanmış parmesan.</div>
+            </div>
+            <div class="action-price-row"><div class="ctrl"></div><span class="product-price">235 TL</span></div>
+            <div class="product-tag">&#128293; Ağır Ateş Ragù</div>
+          </div>
+          <div class="product-right zoomable" onclick="openLightbox(this.closest('.product-row'))">
+            <img src="Linguine%20Bolognese" alt="Linguine Bolognese" onerror="this.parentElement.classList.remove('zoomable');this.parentElement.innerHTML='<span class=placeholder-icon>&#127837;</span>'">
+            <span class="zoom-hint">&#128269;</span>
+          </div>
         </div>
-        <div class="product-right"><span class="placeholder-icon">&#127831;</span></div>
-      </div>
 
-      <div class="product-row" data-id="eks-parmesan" data-cat="extra" data-name="Ekstra Yıllanmış Parmesan" data-price="30">
-        <div class="product-left">
-          <div class="product-title">Ekstra Yıllanmış Parmesan</div>
-          <div class="desc-wrap"><div class="product-desc">Sipariş anında taze rendelenmiş 24 ay dinlendirilmiş parmesan peyniri.</div></div>
-          <div class="action-price-row"><div class="ctrl"></div><span class="product-price">30 TL</span></div>
+        <div class="product-row" data-id="arrabbiata" data-cat="main" data-name="Linguine Arrabbiata" data-price="175" data-img="Linguine%20Arrabbiata">
+          <div class="product-left">
+            <div class="product-title">Linguine Arrabbiata</div>
+            <div class="desc-wrap">
+              <div class="product-desc">Taze sarımsak, kurutulmuş acı kırmızı biber, sızma zeytinyağı ve olgun domateslerle yüksek ateşte bağlanan canlı, dengeli acılığa sahip klasik Roma usulü domates sosu.</div>
+            </div>
+            <div class="action-price-row"><div class="ctrl"></div><span class="product-price">175 TL</span></div>
+            <div class="product-tag">&#127798; Acı Severlere</div>
+          </div>
+          <div class="product-right zoomable" onclick="openLightbox(this.closest('.product-row'))">
+            <img src="Linguine%20Arrabbiata" alt="Linguine Arrabbiata" onerror="this.parentElement.classList.remove('zoomable');this.parentElement.innerHTML='<span class=placeholder-icon>&#127837;</span>'">
+            <span class="zoom-hint">&#128269;</span>
+          </div>
         </div>
-        <div class="product-right"><span class="placeholder-icon">&#129472;</span></div>
-      </div>
-    </section>
+      </section>
 
-    <!-- SOĞUK İÇECEKLER -->
-    <section class="menu-section" id="icecekler">
-      <h2 class="section-heading">Soğuk İçecekler <span>(2 Ürün)</span></h2>
-      <div class="product-row" data-id="ic-kola" data-cat="drink" data-name="Coca-Cola / Zero (330 ml)" data-price="50">
-        <div class="product-left">
-          <div class="product-title">Coca-Cola / Zero (330 ml)</div>
-          <div class="desc-wrap"><div class="product-desc">Soğuk kutu.</div></div>
-          <div class="action-price-row"><div class="ctrl"></div><span class="product-price">50 TL</span></div>
+      <!-- EKSTRALAR -->
+      <section class="menu-section" id="ekstralar">
+        <h2 class="section-heading">Ekstralar <span>(2 Ürün)</span></h2>
+        <div class="product-row" data-id="eks-tavuk" data-cat="extra" data-name="Izgara Tavuk Dilimleri" data-price="55">
+          <div class="product-left">
+            <div class="product-title">Izgara Tavuk Dilimleri</div>
+            <div class="desc-wrap"><div class="product-desc">Özel baharat ve zeytinyağı ile marine edilip ızgarada mühürlenmiş sulu tavuk göğsü dilimleri.</div></div>
+            <div class="action-price-row"><div class="ctrl"></div><span class="product-price">55 TL</span></div>
+          </div>
+          <div class="product-right"><span class="placeholder-icon">&#127831;</span></div>
         </div>
-        <div class="product-right"><span class="placeholder-icon">&#129380;</span></div>
-      </div>
 
-      <div class="product-row" data-id="ic-su" data-cat="drink" data-name="Cam Şişe Su (330 ml)" data-price="25">
-        <div class="product-left">
-          <div class="product-title">Cam Şişe Su (330 ml)</div>
-          <div class="desc-wrap"><div class="product-desc">Soğuk cam şişe doğal kaynak suyu.</div></div>
-          <div class="action-price-row"><div class="ctrl"></div><span class="product-price">25 TL</span></div>
+        <div class="product-row" data-id="eks-parmesan" data-cat="extra" data-name="Ekstra Yıllanmış Parmesan" data-price="30">
+          <div class="product-left">
+            <div class="product-title">Ekstra Yıllanmış Parmesan</div>
+            <div class="desc-wrap"><div class="product-desc">Sipariş anında taze rendelenmiş 24 ay dinlendirilmiş parmesan peyniri.</div></div>
+            <div class="action-price-row"><div class="ctrl"></div><span class="product-price">30 TL</span></div>
+          </div>
+          <div class="product-right"><span class="placeholder-icon">&#129472;</span></div>
         </div>
-        <div class="product-right"><span class="placeholder-icon">&#128167;</span></div>
-      </div>
-    </section>
+      </section>
+
+      <!-- SOĞUK İÇECEKLER -->
+      <section class="menu-section" id="icecekler">
+        <h2 class="section-heading">Soğuk İçecekler <span>(2 Ürün)</span></h2>
+        <div class="product-row" data-id="ic-kola" data-cat="drink" data-name="Coca-Cola / Zero (330 ml)" data-price="50">
+          <div class="product-left">
+            <div class="product-title">Coca-Cola / Zero (330 ml)</div>
+            <div class="desc-wrap"><div class="product-desc">Soğuk kutu.</div></div>
+            <div class="action-price-row"><div class="ctrl"></div><span class="product-price">50 TL</span></div>
+          </div>
+          <div class="product-right"><span class="placeholder-icon">&#129380;</span></div>
+        </div>
+
+        <div class="product-row" data-id="ic-su" data-cat="drink" data-name="Cam Şişe Su (330 ml)" data-price="25">
+          <div class="product-left">
+            <div class="product-title">Cam Şişe Su (330 ml)</div>
+            <div class="desc-wrap"><div class="product-desc">Soğuk cam şişe doğal kaynak suyu.</div></div>
+            <div class="action-price-row"><div class="ctrl"></div><span class="product-price">25 TL</span></div>
+          </div>
+          <div class="product-right"><span class="placeholder-icon">&#128167;</span></div>
+        </div>
+      </section>
+    </div>
   </div>
 
   <!-- Sabit Alt Sepet Çubuğu -->
@@ -363,7 +367,7 @@
       <div id="fieldsEve" style="display:none;">
         <label class="field-label">Telefon Numaranız (Sadakat Kimliğiniz) *</label>
         <input type="tel" id="phoneInput" class="field-input" placeholder="Örn: 0555 123 45 67" />
-        <div class="field-hint">Sadakat puanlarınız bu telefon numarasına tanımlanır ve bilgileriniz sonraki siparişleriniz için korunur.</div>
+        <div class="field-hint">Sadakat puanlarınız bu telefon numarasına işlenir; farklı cihaz veya tarayıcıdan girseniz bile puanınız korunur.</div>
 
         <div id="rewardBox" class="reward-alert" style="display:none;">
           &#127881; 10 Siparişi Tamamladınız! 11. Sipariş Hediyeniz Aktif: Sepetinizdeki 1 adet İmza Makarna ÜCRETSİZ düşüldü.
@@ -403,25 +407,22 @@
 
   <script>
     const WHATSAPP_NO = "905542016055";
-    const STORAGE_KEY = "linguine_state_v2";
-    const rows = [...document.querySelectorAll(".product-row")];
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzdl81iwmRz1fpVh7BbgqP5vC9IltXtOg8aXVTiwVGzI2XKfJZA6TlsNgqYw_UYNR-7/exec";
+    const STORAGE_KEY = "linguine_state_v3";
     const NL = "\n";
-
-    // Merkezi Google Sheets Sadakat Listesi (CSV Linki tanımlandığında gizli sekme/farklı cihaz bile olsa numaradan otomatik okur)
-    const LOYALTY_SHEET_CSV_URL = "";
 
     let remoteLoyaltyMap = {};
 
     let state = {
       cart: {},
-      mode: "masa", // 'masa' | 'eve'
+      mode: "masa",
       table: "",
       phone: "",
       delivName: "",
       address: "",
       payMethod: "Kapıda Kredi/Banka Kartı",
       note: "",
-      loyaltyByPhone: {} // { "05551234567": 4 } -> Tamamlanmış sipariş sayısı (10 olunca 11. siparişte 1 menü hediye)
+      loyaltyByPhone: {}
     };
 
     try {
@@ -431,6 +432,10 @@
 
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function getRows() {
+      return [...document.querySelectorAll(".product-row")];
     }
 
     function normalizePhone(raw) {
@@ -448,28 +453,92 @@
       return Math.max(localCount, remoteCount);
     }
 
-    // Uzak Google E-Tablo bağlıysa sadakat puanlarını çek
-    async function fetchRemoteLoyalty() {
-      if (!LOYALTY_SHEET_CSV_URL) return;
-      try {
-        const res = await fetch(LOYALTY_SHEET_CSV_URL);
-        const text = await res.text();
-        text.split(/\r?\n/).forEach(line => {
-          const cols = line.split(",");
-          if (cols.length >= 2) {
-            const p = normalizePhone(cols[0]);
-            const c = parseInt(cols[1].trim(), 10);
-            if (p && !isNaN(c)) remoteLoyaltyMap[p] = c;
-          }
-        });
-        renderLoyalty();
-        render();
-      } catch (e) {}
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
-    // Uzun açıklamalara otomatik "Devamını oku" ekle
+    // E-Tablodan Canlı Menü ve Merkezi Sadakat Puanlarını Yükle
+    async function syncFromSheet() {
+      try {
+        const res = await fetch(SCRIPT_URL + "?action=init&t=" + Date.now());
+        const data = await res.json();
+        if (!data || !data.ok) return;
+
+        if (data.loyalty && typeof data.loyalty === "object") {
+          Object.keys(data.loyalty).forEach(k => {
+            const norm = normalizePhone(k);
+            if (norm) remoteLoyaltyMap[norm] = Number(data.loyalty[k]) || 0;
+          });
+        }
+
+        if (Array.isArray(data.menu) && data.menu.length > 0) {
+          buildDynamicMenu(data.menu);
+        }
+
+        renderLoyalty();
+        render();
+      } catch (err) {
+        console.warn("E-Tablo senkronizasyonu yedek modda:", err);
+      }
+    }
+
+    function buildDynamicMenu(items) {
+      const groups = {
+        main: { id: "makarnalar", title: "İmza Makarnalar", fallbackIcon: "&#127837;", list: [] },
+        extra: { id: "ekstralar", title: "Ekstralar", fallbackIcon: "&#127831;", list: [] },
+        drink: { id: "icecekler", title: "Soğuk İçecekler", fallbackIcon: "&#129380;", list: [] }
+      };
+
+      items.forEach(item => {
+        const cat = groups[item.cat] ? item.cat : "main";
+        groups[cat].list.push(item);
+      });
+
+      const container = document.getElementById("menuContainer");
+      let html = "";
+
+      Object.keys(groups).forEach(catKey => {
+        const g = groups[catKey];
+        if (g.list.length === 0) return;
+        html += `<section class="menu-section" id="${g.id}">`;
+        html += `<h2 class="section-heading">${g.title} <span>(${g.list.length} Ürün)</span></h2>`;
+
+        g.list.forEach(item => {
+          const imgEncoded = item.img ? encodeURI(item.img) : "";
+          const mediaHtml = imgEncoded
+            ? `<div class="product-right zoomable" onclick="openLightbox(this.closest('.product-row'))">
+                 <img src="${imgEncoded}" alt="${escapeHtml(item.name)}" onerror="this.parentElement.classList.remove('zoomable');this.parentElement.innerHTML='<span class=placeholder-icon>${g.fallbackIcon}</span>'">
+                 <span class="zoom-hint">&#128269;</span>
+               </div>`
+            : `<div class="product-right"><span class="placeholder-icon">${g.fallbackIcon}</span></div>`;
+
+          html += `
+            <div class="product-row" data-id="${escapeHtml(item.id)}" data-cat="${escapeHtml(catKey)}" data-name="${escapeHtml(item.name)}" data-price="${Number(item.price) || 0}" data-img="${imgEncoded}">
+              <div class="product-left">
+                <div class="product-title">${escapeHtml(item.name)}</div>
+                <div class="desc-wrap"><div class="product-desc">${escapeHtml(item.desc)}</div></div>
+                <div class="action-price-row"><div class="ctrl"></div><span class="product-price">${Number(item.price) || 0} TL</span></div>
+                ${item.tag ? `<div class="product-tag">${escapeHtml(item.tag)}</div>` : ""}
+              </div>
+              ${mediaHtml}
+            </div>`;
+        });
+        html += `</section>`;
+      });
+
+      if (html) {
+        container.innerHTML = html;
+        initReadMore();
+      }
+    }
+
     function initReadMore() {
       document.querySelectorAll(".desc-wrap").forEach(wrap => {
+        if (wrap.querySelector(".read-more-btn")) return;
         const desc = wrap.querySelector(".product-desc");
         if (!desc) return;
         const fullText = desc.textContent.trim();
@@ -488,7 +557,6 @@
       });
     }
 
-    // Görsel Büyütme (Lightbox)
     function openLightbox(row) {
       const imgSrc = row.dataset.img;
       if (!imgSrc) return;
@@ -540,8 +608,9 @@
 
     function renderLoyalty() {
       const completed = getCompletedOrdersForPhone(state.phone);
-      const stampsFilled = Math.min(completed, 10);
-      const isRewardUnlocked = completed >= 10; // 10 sipariş tamamlandı -> 11. siparişte 1 menü hediye
+      const cycleCount = completed % 11; // Her 10 siparişte 11. sipariş hediye, sonra yeni döngü başlar
+      const isRewardUnlocked = completed > 0 && (completed % 10 === 0) && (completed !== Number(state.lastRedeemedAt || -1));
+      const stampsFilled = isRewardUnlocked ? 10 : (completed % 10);
 
       document.getElementById("loyaltyCounterText").textContent = isRewardUnlocked ? "10/10 • Hediye Aktif!" : stampsFilled + " / 10";
 
@@ -569,8 +638,8 @@
       }
     }
 
-    // Hesaplama: 11. siparişte sepette sadece 1 adet İmza Makarna ücretsiz düşülür
     function calculateTotals() {
+      const rows = getRows();
       let count = 0;
       let subtotal = 0;
       let highestMainPrice = 0;
@@ -591,14 +660,16 @@
       });
 
       const completed = getCompletedOrdersForPhone(state.phone);
-      const isRewardApplicable = state.mode === "eve" && completed >= 10 && highestMainPrice > 0;
+      const isRewardUnlocked = completed > 0 && (completed % 10 === 0) && (completed !== Number(state.lastRedeemedAt || -1));
+      const isRewardApplicable = state.mode === "eve" && isRewardUnlocked && highestMainPrice > 0;
       const discount = isRewardApplicable ? highestMainPrice : 0;
       const finalTotal = Math.max(0, subtotal - discount);
 
-      return { count, subtotal, discount, finalTotal, highestMainName, isRewardApplicable };
+      return { count, subtotal, discount, finalTotal, highestMainName, isRewardApplicable, completed };
     }
 
     function render() {
+      const rows = getRows();
       rows.forEach(row => {
         const id = row.dataset.id;
         const qty = state.cart[id] || 0;
@@ -636,6 +707,7 @@
     }
 
     function renderModal(calc) {
+      const rows = getRows();
       document.getElementById("modalList").innerHTML = rows.map(row => {
         const id = row.dataset.id, qty = state.cart[id] || 0;
         if (!qty) return "";
@@ -689,10 +761,27 @@
     bindInput("addressInput", "address");
     bindInput("noteInput", "note");
 
-    document.getElementById("waSendBtn").onclick = () => {
+    // Siparişi Merkezi Google E-Tablo'ya Gönder
+    async function postOrderToSheet(payload) {
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        return data && data.orderNo ? data.orderNo : "";
+      } catch (e) {
+        return "";
+      }
+    }
+
+    document.getElementById("waSendBtn").onclick = async () => {
       const calc = calculateTotals();
       if (calc.count === 0) return;
 
+      const btn = document.getElementById("waSendBtn");
+      const rows = getRows();
       const lines = [];
       rows.forEach(row => {
         const id = row.dataset.id, qty = state.cart[id] || 0;
@@ -705,11 +794,24 @@
       let header = "*LINGUINE • MASA SİPARİŞİ*";
       let details = "";
       let priceBlock = `*Toplam Tutar:* ${calc.finalTotal} TL`;
+      let sheetPayload = {
+        modeLabel: state.mode === "masa" ? "Masadayım" : "Eve Teslimat",
+        location: "",
+        phone: "",
+        name: "",
+        items: lines.join(" | "),
+        subtotal: calc.subtotal,
+        discount: calc.discount,
+        finalTotal: calc.finalTotal,
+        payMethod: state.mode === "masa" ? "Masada Ödeme" : state.payMethod,
+        note: state.note.trim()
+      };
 
       if (state.mode === "masa") {
         const table = state.table.trim();
         if (!table) { alert("Lütfen masa numaranızı yazın (Örn: Masa 4)."); return; }
         details = "*Masa No:* " + table;
+        sheetPayload.location = table;
       } else {
         const normPhone = normalizePhone(state.phone);
         const dname = state.delivName.trim();
@@ -726,7 +828,7 @@
         }
 
         const prevCompleted = getCompletedOrdersForPhone(normPhone);
-        const isEleventhFree = prevCompleted >= 10;
+        const isEleventhFree = calc.isRewardApplicable;
 
         header = "*LINGUINE • EVE TESLİMAT SİPARİŞİ*";
         if (isEleventhFree) {
@@ -734,21 +836,36 @@
                        `*11. Sipariş Hediyesi (1x ${calc.highestMainName}):* -${calc.discount} TL` + NL +
                        `*Ödenecek Net Tutar:* ${calc.finalTotal} TL`;
           details = `*Telefon (Sadakat No):* ${state.phone} (11. SİPARİŞ - 1 MENÜ ÜCRETSİZ!)`;
+          state.lastRedeemedAt = prevCompleted;
         } else {
-          const newCount = prevCompleted + 1;
-          details = `*Telefon (Sadakat No):* ${state.phone} (Tamamlanan Sipariş: ${newCount} / 10)`;
+          const newDisplayCount = (prevCompleted % 10) + 1;
+          details = `*Telefon (Sadakat No):* ${state.phone} (Tamamlanan Sipariş: ${newDisplayCount} / 10)`;
         }
 
         details += NL + "*Müşteri:* " + dname;
         details += NL + "*Adres:* " + addr;
         details += NL + "*Ödeme:* " + state.payMethod;
 
-        // Puanı güncelle (Kişisel bilgiler: ad, telefon, adres tarayıcıda kalıcı tutulur!)
+        sheetPayload.phone = normPhone;
+        sheetPayload.name = dname;
+        sheetPayload.location = addr;
+
+        const nextTotal = prevCompleted + 1;
         if (!state.loyaltyByPhone) state.loyaltyByPhone = {};
-        state.loyaltyByPhone[normPhone] = isEleventhFree ? 0 : (prevCompleted + 1);
+        state.loyaltyByPhone[normPhone] = nextTotal;
+        remoteLoyaltyMap[normPhone] = nextTotal;
       }
 
-      // Sipariş tamamlandığında sadece sepeti temizle, kişisel bilgileri ve adresi koru!
+      btn.disabled = true;
+      btn.textContent = "Sipariş Kaydediliyor...";
+      const orderNo = await postOrderToSheet(sheetPayload);
+      btn.disabled = false;
+      btn.textContent = "WhatsApp ile Siparişi Gönder";
+
+      if (orderNo) {
+        header += ` (${orderNo})`;
+      }
+
       state.cart = {};
       saveState();
       renderLoyalty();
@@ -763,11 +880,11 @@
       const wrap = document.getElementById("searchWrap");
       wrap.classList.toggle("active");
       if (wrap.classList.contains("active")) document.getElementById("searchInput").focus();
-      else { document.getElementById("searchInput").value = ""; rows.forEach(r => r.style.display = "flex"); }
+      else { document.getElementById("searchInput").value = ""; getRows().forEach(r => r.style.display = "flex"); }
     };
     document.getElementById("searchInput").oninput = (e) => {
       const q = e.target.value.toLowerCase().trim();
-      rows.forEach(r => { r.style.display = r.innerText.toLowerCase().includes(q) ? "flex" : "none"; });
+      getRows().forEach(r => { r.style.display = r.innerText.toLowerCase().includes(q) ? "flex" : "none"; });
     };
     document.getElementById("shareBtn").onclick = () => {
       if (navigator.share) navigator.share({ title: "Linguine • Dijital Menü", url: window.location.href });
@@ -781,7 +898,7 @@
     hydrateInputs();
     applyModeUI();
     render();
-    fetchRemoteLoyalty();
+    syncFromSheet();
   </script>
 </body>
 </html>

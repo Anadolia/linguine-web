@@ -34,7 +34,7 @@
       background-color: var(--bg);
       color: var(--ink);
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      padding-bottom: 100px;
+      padding-bottom: 105px;
       line-height: 1.4;
     }
 
@@ -102,7 +102,7 @@
 
     /* Mağaza Başlık & Bilgi Kartı */
     .store-header {
-      padding: 0 16px 16px;
+      padding: 0 16px 14px;
       margin-top: -22px;
       position: relative;
       z-index: 6;
@@ -154,13 +154,44 @@
       margin-bottom: 14px;
     }
 
+    /* Sipariş Tipi Seçici (Masa / Gel-Al / Eve Teslimat) */
+    .mode-switcher {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 4px;
+      margin-bottom: 10px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 9px 6px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--bordo);
+      color: var(--bg);
+      box-shadow: 0 2px 6px rgba(110, 31, 26, 0.2);
+    }
+
     .info-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 12px 14px;
+      padding: 11px 14px;
       margin-bottom: 10px;
     }
 
@@ -186,31 +217,82 @@
     }
 
     .info-val {
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 700;
       color: var(--ink);
     }
 
-    .notice-banner {
+    /* Sadakat Kartı Özeti (10 Siparişte 1 Ücretsiz) */
+    .loyalty-banner {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 12.5px;
-      color: var(--ink);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
     }
 
-    .notice-tag {
-      background: var(--green);
-      color: #fff;
+    .loyalty-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .loyalty-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--bordo);
+    }
+
+    .loyalty-count {
+      font-size: 12px;
       font-weight: 700;
-      font-size: 11px;
-      padding: 4px 8px;
-      border-radius: 6px;
-      white-space: nowrap;
+      color: var(--ink);
+      background: var(--bordo-soft);
+      padding: 2px 8px;
+      border-radius: 99px;
+    }
+
+    .stamps-row {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+
+    .stamp-dot {
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .stamp-dot.filled {
+      background: var(--bordo);
+      border-color: var(--bordo);
+      color: var(--bg);
+    }
+
+    .stamp-dot.reward {
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .stamp-dot.reward.filled {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+    }
+
+    .loyalty-sub {
+      font-size: 11.5px;
+      color: var(--muted);
     }
 
     /* Arama Kutusu (Açılır) */
@@ -235,7 +317,7 @@
       outline: none;
     }
 
-    /* Yapışkan Kategori Sekmeleri (Uber Eats Alt Çizgili Stil) */
+    /* Yapışkan Kategori Sekmeleri */
     .sticky-tabs {
       position: sticky;
       top: 0;
@@ -477,8 +559,8 @@
       width: 100%;
       max-width: 640px;
       border-radius: 22px 22px 0 0;
-      padding: 20px 18px 26px;
-      max-height: 88dvh;
+      padding: 20px 18px 28px;
+      max-height: 90dvh;
       overflow-y: auto;
     }
 
@@ -487,13 +569,31 @@
       justify-content: space-between;
       align-items: center;
       padding-bottom: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       border-bottom: 1px solid var(--border);
     }
 
     .modal-top h3 {
       font-size: 18px;
       font-weight: 800;
+    }
+
+    .modal-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .clear-cart-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
     }
 
     .modal-close {
@@ -526,15 +626,56 @@
       margin: 12px 0 5px;
     }
 
-    .field-input {
+    .field-input, .field-textarea {
       width: 100%;
-      padding: 12px;
+      padding: 11px 12px;
       border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--surface);
       font-family: inherit;
       font-size: 14px;
       color: var(--ink);
+    }
+
+    .field-textarea {
+      resize: vertical;
+      min-height: 66px;
+    }
+
+    .pay-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .pay-btn {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .pay-btn.active {
+      border-color: var(--bordo);
+      background: var(--bordo-soft);
+      color: var(--bordo);
+    }
+
+    .reward-alert {
+      background: rgba(31, 122, 76, 0.12);
+      border: 1px solid var(--green);
+      color: var(--green);
+      padding: 11px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 12px;
     }
 
     .wa-submit {
@@ -575,20 +716,32 @@
       </div>
       <div class="store-meta">10:00 – 22:00 • İtalyan Makarna &amp; Sos Barı</div>
 
+      <!-- Sipariş Tipi Seçici -->
+      <div class="mode-switcher" id="topModeSwitcher">
+        <button type="button" class="mode-btn active" data-mode="masa">Masadayım</button>
+        <button type="button" class="mode-btn" data-mode="gelal">Gel-Al</button>
+        <button type="button" class="mode-btn" data-mode="eve">Eve Teslimat</button>
+      </div>
+
       <div class="info-grid">
         <div class="info-col">
-          <span class="info-label">Hazırlanma Süresi</span>
-          <span class="info-val">8 – 10 dk • Sıcak Servis</span>
+          <span class="info-label" id="infoLeftLabel">Servis Süresi</span>
+          <span class="info-val" id="infoLeftVal">8 – 10 dk • Masaya Sıcak</span>
         </div>
         <div class="info-col">
-          <span class="info-label">Sipariş &amp; Ödeme</span>
-          <span class="info-val">Gel-Al / Masa • Kart &amp; Nakit</span>
+          <span class="info-label" id="infoRightLabel">Ödeme &amp; Sipariş</span>
+          <span class="info-val" id="infoRightVal">WhatsApp ile Hızlı İletim</span>
         </div>
       </div>
 
-      <div class="notice-banner">
-        <span class="notice-tag">Hızlı Sipariş</span>
-        <span>Sepetinizi oluşturup tek dokunuşla WhatsApp üzerinden mutfağa iletebilirsiniz.</span>
+      <!-- Eve Teslimat Sadakat Kartı (10 Siparişte 1 Ücretsiz) -->
+      <div class="loyalty-banner" id="loyaltyBanner">
+        <div class="loyalty-top">
+          <span class="loyalty-title">&#127837; Eve Sipariş Sadakat Kartı • 10 Siparişte 1 Ücretsiz</span>
+          <span class="loyalty-count" id="loyaltyCounterText">0 / 10</span>
+        </div>
+        <div class="stamps-row" id="stampsRow"></div>
+        <div class="loyalty-sub" id="loyaltySubText">Eve teslimat siparişlerinizde üye numaranızı girerek damga biriktirin.</div>
       </div>
     </div>
 
@@ -750,21 +903,175 @@
     <div class="modal-box">
       <div class="modal-top">
         <h3>Sipariş Özeti</h3>
-        <button class="modal-close" onclick="closeCart()">&times;</button>
+        <div class="modal-top-actions">
+          <button type="button" class="clear-cart-btn" id="clearCartBtn">Sepeti Temizle</button>
+          <button type="button" class="modal-close" onclick="closeCart()">&times;</button>
+        </div>
       </div>
+
+      <!-- Modal İçi Sipariş Tipi Geçişi -->
+      <div class="mode-switcher" id="modalModeSwitcher">
+        <button type="button" class="mode-btn active" data-mode="masa">Masadayım</button>
+        <button type="button" class="mode-btn" data-mode="gelal">Gel-Al</button>
+        <button type="button" class="mode-btn" data-mode="eve">Eve Teslimat</button>
+      </div>
+
       <div id="modalList"></div>
-      <label class="field-label">Adınız / Masa veya Teslimat Şekli</label>
-      <input type="text" id="custInput" class="field-input" placeholder="Örn: Ahmet - Gel Al veya Masa 3" />
+
+      <!-- MASA ALANLARI -->
+      <div id="fieldsMasa">
+        <label class="field-label">Masa Numaranız *</label>
+        <input type="text" id="tableInput" class="field-input" placeholder="Örn: Masa 4" />
+      </div>
+
+      <!-- GEL-AL ALANLARI -->
+      <div id="fieldsGelal" style="display:none;">
+        <label class="field-label">Adınız Soyadınız *</label>
+        <input type="text" id="pickupNameInput" class="field-input" placeholder="Örn: Ahmet Yılmaz" />
+        <label class="field-label">Tahmini Teslim Alma Zamanı</label>
+        <input type="text" id="pickupTimeInput" class="field-input" placeholder="Örn: 15 dakika sonra" />
+      </div>
+
+      <!-- EVE TESLİMAT ALANLARI + SADAKAT NUMARASI -->
+      <div id="fieldsEve" style="display:none;">
+        <label class="field-label">Üye Sadakat Numaranız (Telefon veya Üye Kodu) *</label>
+        <input type="text" id="loyaltyIdInput" class="field-input" placeholder="Örn: 0555 123 4567 veya LNG-101" />
+
+        <div id="rewardBox" class="reward-alert" style="display:none;">
+          &#127881; Tebrikler! 10. Sipariş Hediyeniz Aktif: Bu siparişte 1 İmza Makarna ÜCRETSİZ!
+        </div>
+
+        <label class="field-label">Adınız Soyadınız *</label>
+        <input type="text" id="delivNameInput" class="field-input" placeholder="Örn: Ahmet Yılmaz" />
+
+        <label class="field-label">Açık Teslimat Adresi *</label>
+        <textarea id="addressInput" class="field-textarea" placeholder="Mahalle, sokak, bina no, daire no ve tarif..."></textarea>
+
+        <label class="field-label">Kapıda Ödeme Seçeneği</label>
+        <div class="pay-row" id="payRow">
+          <button type="button" class="pay-btn active" data-pay="Kapıda Kredi/Banka Kartı">Kapıda Kart</button>
+          <button type="button" class="pay-btn" data-pay="Kapıda Nakit">Kapıda Nakit</button>
+        </div>
+      </div>
+
       <label class="field-label">Sipariş Notu (Opsiyonel)</label>
-      <input type="text" id="noteInput" class="field-input" placeholder="Örn: Acısı az olsun, çatal eklensin" />
-      <button class="wa-submit" id="waSendBtn">WhatsApp ile Siparişi Gönder</button>
+      <input type="text" id="noteInput" class="field-input" placeholder="Örn: Acısı az olsun, çatal/peçete eklensin" />
+
+      <button type="button" class="wa-submit" id="waSendBtn">WhatsApp ile Siparişi Gönder</button>
     </div>
   </div>
 
   <script>
     const WHATSAPP_NO = "905542016055";
+    const STORAGE_KEY = "linguine_state_v1";
     const rows = [...document.querySelectorAll(".product-row")];
-    const cart = {};
+
+    // Kalıcı Hafıza (Sayfa yenilense bile korunur)
+    let state = {
+      cart: {},
+      mode: "masa", // 'masa' | 'gelal' | 'eve'
+      table: "",
+      pickupName: "",
+      pickupTime: "",
+      delivName: "",
+      address: "",
+      payMethod: "Kapıda Kredi/Banka Kartı",
+      note: "",
+      loyaltyId: "",
+      loyaltyCount: 0 // 0..9 arası mevcut damga sayısı (10. siparişte hediye)
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (saved && typeof saved === "object") {
+        state = { ...state, ...saved };
+      }
+    } catch (e) {}
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    // Form alanlarını hafızadan doldur
+    function hydrateInputs() {
+      document.getElementById("tableInput").value = state.table || "";
+      document.getElementById("pickupNameInput").value = state.pickupName || "";
+      document.getElementById("pickupTimeInput").value = state.pickupTime || "";
+      document.getElementById("delivNameInput").value = state.delivName || "";
+      document.getElementById("addressInput").value = state.address || "";
+      document.getElementById("loyaltyIdInput").value = state.loyaltyId || "";
+      document.getElementById("noteInput").value = state.note || "";
+
+      document.querySelectorAll("#payRow .pay-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.pay === state.payMethod);
+      });
+    }
+
+    // Sipariş Modu UI Güncelleme
+    function applyModeUI() {
+      document.querySelectorAll(".mode-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.mode === state.mode);
+      });
+
+      const leftLabel = document.getElementById("infoLeftLabel");
+      const leftVal = document.getElementById("infoLeftVal");
+      const rightLabel = document.getElementById("infoRightLabel");
+      const rightVal = document.getElementById("infoRightVal");
+
+      document.getElementById("fieldsMasa").style.display = state.mode === "masa" ? "block" : "none";
+      document.getElementById("fieldsGelal").style.display = state.mode === "gelal" ? "block" : "none";
+      document.getElementById("fieldsEve").style.display = state.mode === "eve" ? "block" : "none";
+
+      if (state.mode === "masa") {
+        leftLabel.textContent = "Masa Servisi";
+        leftVal.textContent = "8 – 10 dk • Masaya Sıcak";
+        rightLabel.textContent = "Sipariş Yöntemi";
+        rightVal.textContent = "Masadan WhatsApp Siparişi";
+      } else if (state.mode === "gelal") {
+        leftLabel.textContent = "Gel-Al Hazırlık";
+        leftVal.textContent = "8 – 10 dk • Beklemeden Al";
+        rightLabel.textContent = "Ödeme Seçeneği";
+        rightVal.textContent = "Tezgahta Kart & Nakit";
+      } else {
+        leftLabel.textContent = "Eve Teslimat";
+        leftVal.textContent = "25 – 35 dk • Sıcak Paket";
+        rightLabel.textContent = "Sadakat Avantajı";
+        rightVal.textContent = "10 Siparişte 1 Makarna Bedava";
+      }
+
+      renderLoyalty();
+    }
+
+    function renderLoyalty() {
+      const count = Number(state.loyaltyCount) || 0;
+      const stampsRow = document.getElementById("stampsRow");
+      const counterText = document.getElementById("loyaltyCounterText");
+      const subText = document.getElementById("loyaltySubText");
+      const rewardBox = document.getElementById("rewardBox");
+
+      counterText.textContent = `${count} / 10`;
+
+      let html = "";
+      for (let i = 1; i <= 10; i++) {
+        const isReward = i === 10;
+        const isFilled = i <= count;
+        html += `<div class="stamp-dot ${isFilled ? "filled" : ""} ${isReward ? "reward" : ""}">${isReward ? "★" : i}</div>`;
+      }
+      stampsRow.innerHTML = html;
+
+      if (count >= 9) {
+        subText.innerHTML = `<strong style="color:var(--green)">Tebrikler! Sıradaki Eve Teslimat siparişinizde 1 İmza Makarna ÜCRETSİZ!</strong>`;
+        rewardBox.style.display = "block";
+      } else {
+        const rem = 9 - count;
+        subText.textContent = state.loyaltyId
+          ? `Üye No: ${state.loyaltyId} • Ücretsiz makarna ödülüne ${rem + 1} eve sipariş kaldı.`
+          : "Eve teslimat siparişlerinizde üye numaranızı girerek her 10 siparişte 1 ücretsiz makarna kazanın.";
+        rewardBox.style.display = "none";
+      }
+    }
 
     function render() {
       let count = 0;
@@ -773,7 +1080,7 @@
       rows.forEach(row => {
         const id = row.dataset.id;
         const price = Number(row.dataset.price);
-        const qty = cart[id] || 0;
+        const qty = state.cart[id] || 0;
         const ctrl = row.querySelector(".ctrl");
 
         if (qty === 0) {
@@ -800,16 +1107,18 @@
         closeCart();
       } else {
         cta.disabled = false;
-        document.getElementById("cartLabel").textContent = "Sepeti Görüntüle";
+        const modeTag = state.mode === "masa" ? "Masa" : state.mode === "gelal" ? "Gel-Al" : "Eve Teslimat";
+        document.getElementById("cartLabel").textContent = `Sepeti Gör (${modeTag})`;
       }
 
       renderModal();
+      saveState();
     }
 
     function updateQty(id, delta) {
-      const next = (cart[id] || 0) + delta;
-      if (next <= 0) delete cart[id];
-      else cart[id] = next;
+      const next = (state.cart[id] || 0) + delta;
+      if (next <= 0) delete state.cart[id];
+      else state.cart[id] = next;
       render();
     }
 
@@ -817,7 +1126,7 @@
       const list = document.getElementById("modalList");
       list.innerHTML = rows.map(row => {
         const id = row.dataset.id;
-        const qty = cart[id] || 0;
+        const qty = state.cart[id] || 0;
         if (!qty) return "";
         const name = row.dataset.name;
         const price = Number(row.dataset.price);
@@ -844,12 +1153,56 @@
       document.getElementById("cartModal").classList.add("open");
     };
 
+    document.getElementById("clearCartBtn").onclick = () => {
+      if (confirm("Sepetteki tüm ürünleri temizlemek istiyor musunuz?")) {
+        state.cart = {};
+        render();
+      }
+    };
+
+    // Mod geçiş dinleyicileri
+    document.querySelectorAll(".mode-btn").forEach(btn => {
+      btn.onclick = () => {
+        state.mode = btn.dataset.mode;
+        applyModeUI();
+        render();
+      };
+    });
+
+    // Ödeme seçimi dinleyicisi
+    document.querySelectorAll("#payRow .pay-btn").forEach(btn => {
+      btn.onclick = () => {
+        state.payMethod = btn.dataset.pay;
+        document.querySelectorAll("#payRow .pay-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        saveState();
+      };
+    });
+
+    // Input değerlerini anlık hafızaya kaydet
+    const bindInput = (id, key, extraFn) => {
+      document.getElementById(id).oninput = (e) => {
+        state[key] = e.target.value;
+        saveState();
+        if (extraFn) extraFn();
+      };
+    };
+
+    bindInput("tableInput", "table");
+    bindInput("pickupNameInput", "pickupName");
+    bindInput("pickupTimeInput", "pickupTime");
+    bindInput("delivNameInput", "delivName");
+    bindInput("addressInput", "address");
+    bindInput("noteInput", "note");
+    bindInput("loyaltyIdInput", "loyaltyId", renderLoyalty);
+
+    // WhatsApp Sipariş Gönderimi
     document.getElementById("waSendBtn").onclick = () => {
       let total = 0;
       const lines = [];
       rows.forEach(row => {
         const id = row.dataset.id;
-        const qty = cart[id] || 0;
+        const qty = state.cart[id] || 0;
         if (qty > 0) {
           const sub = Number(row.dataset.price) * qty;
           total += sub;
@@ -858,11 +1211,75 @@
       });
       if (!lines.length) return;
 
-      const cust = document.getElementById("custInput").value.trim();
-      const note = document.getElementById("noteInput").value.trim();
-      let msg = `*LINGUINE • YENİ SİPARİŞ*\n\n${lines.join("\n")}\n\n*Toplam Tutar:* ${total} TL`;
-      if (cust) msg += `\n*Müşteri / Masa:* ${cust}`;
-      if (note) msg += `\n*Not:* ${note}`;
+      let header = "*LINGUINE • MASA SİPARİŞİ*";
+      let details = "";
+
+      if (state.mode === "masa") {
+        const table = state.table.trim();
+        if (!table) {
+          alert("Lütfen masa numaranızı yazın (Örn: Masa 4).");
+          document.getElementById("tableInput").focus();
+          return;
+        }
+        header = "*LINGUINE • MASA SİPARİŞİ*";
+        details = `*Masa No:* ${table}`;
+      } else if (state.mode === "gelal") {
+        const name = state.pickupName.trim();
+        if (!name) {
+          alert("Lütfen adınızı ve soyadınızı yazın.");
+          document.getElementById("pickupNameInput").focus();
+          return;
+        }
+        header = "*LINGUINE • GEL-AL SİPARİŞİ*";
+        details = `*Müşteri:* ${name}`;
+        if (state.pickupTime.trim()) details += `
+*Teslim Alma:* ${state.pickupTime.trim()}`;
+      } else if (state.mode === "eve") {
+        const lid = state.loyaltyId.trim();
+        const dname = state.delivName.trim();
+        const addr = state.address.trim();
+
+        if (!lid) {
+          alert("Lütfen Üye Sadakat Numaranızı (telefon veya üye kodu) girin.");
+          document.getElementById("loyaltyIdInput").focus();
+          return;
+        }
+        if (!dname || !addr) {
+          alert("Lütfen adınızı ve açık teslimat adresinizi eksiksiz girin.");
+          return;
+        }
+
+        const currentStamp = (Number(state.loyaltyCount) || 0) + 1;
+        const isFreeReward = currentStamp >= 10;
+
+        header = "*LINGUINE • EVE TESLİMAT SİPARİŞİ*";
+        details = `*Üye Sadakat No:* ${lid} (${isFreeReward ? "10/10 - ÜCRETSİZ MAKARNA HAKKI!" : `${currentStamp}/10 Damga`})`;
+        details += `
+*Müşteri:* ${dname}`;
+        details += `
+*Adres:* ${addr}`;
+        details += `
+*Ödeme:* ${state.payMethod}`;
+        if (isFreeReward) {
+          details += `
+*SADAKAT ÖDÜLÜ:* 10. sipariş hediyesi 1 İmza Makarna ücretsiz uygulanacak.`;
+        }
+
+        // Sipariş gönderildiğinde damga sayacını güncelle
+        state.loyaltyCount = isFreeReward ? 0 : currentStamp;
+        saveState();
+        renderLoyalty();
+      }
+
+      let msg = `${header}
+
+${lines.join("
+")}
+
+*Ara Toplam:* ${total} TL
+${details}`;
+      if (state.note.trim()) msg += `
+*Sipariş Notu:* ${state.note.trim()}`;
 
       window.open(`https://wa.me/${WHATSAPP_NO}?text=${encodeURIComponent(msg)}`, "_blank");
     };
@@ -905,6 +1322,8 @@
       };
     });
 
+    hydrateInputs();
+    applyModeUI();
     render();
   </script>
 </body>

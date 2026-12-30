@@ -318,7 +318,7 @@
       <section class="menu-section" id="makarnalar">
         <h2 class="section-heading">İmza Makarnalar <span>(4 Ürün)</span></h2>
 
-        <div class="product-row" data-id="alfredo" data-cat="main" data-name="Linguine Alfredo" data-price="210" data-img="Linguine%20Alfredo.jpg">
+        <div class="product-row" data-id="alfredo" data-cat="main" data-name="Linguine Alfredo" data-price="210" data-img="Linguine Alfredo.jpg">
           <div class="product-left">
             <div class="product-title">Linguine Alfredo</div>
             <div class="desc-wrap">
@@ -333,7 +333,7 @@
           </div>
         </div>
 
-        <div class="product-row" data-id="pesto" data-cat="main" data-name="Linguine Pesto" data-price="195" data-img="Linguine%20Pesto.jpg">
+        <div class="product-row" data-id="pesto" data-cat="main" data-name="Linguine Pesto" data-price="195" data-img="Linguine Pesto.jpg">
           <div class="product-left">
             <div class="product-title">Linguine Pesto</div>
             <div class="desc-wrap">
@@ -348,7 +348,7 @@
           </div>
         </div>
 
-        <div class="product-row" data-id="bolognese" data-cat="main" data-name="Linguine Bolognese" data-price="235" data-img="Linguine%20Bolognese.jpg">
+        <div class="product-row" data-id="bolognese" data-cat="main" data-name="Linguine Bolognese" data-price="235" data-img="Linguine Bolognese.jpg">
           <div class="product-left">
             <div class="product-title">Linguine Bolognese</div>
             <div class="desc-wrap">
@@ -363,7 +363,7 @@
           </div>
         </div>
 
-        <div class="product-row" data-id="arrabbiata" data-cat="main" data-name="Linguine Arrabbiata" data-price="175" data-img="Linguine%20Arrabbiata.jpg">
+        <div class="product-row" data-id="arrabbiata" data-cat="main" data-name="Linguine Arrabbiata" data-price="175" data-img="Linguine Arrabbiata.jpg">
           <div class="product-left">
             <div class="product-title">Linguine Arrabbiata</div>
             <div class="desc-wrap">
@@ -464,7 +464,7 @@
 
       <!-- EVE TESLİMAT ALANLARI -->
       <div id="fieldsEve" style="display:none;">
-        <label class="field-label" for="phoneInput">Telefon Numaranız (Sadakat Kimliğiniz) *</label>
+        <label class="field-label" for="phoneInput">Telefon Numarası *</label>
         <input type="tel" id="phoneInput" class="field-input" inputmode="numeric" maxlength="14" placeholder="Örn: 0555 123 45 67" />
 
         <!-- Müşterinin Ödeme Ekranında Anlık Gördüğü Sadakat Durumu -->
@@ -679,28 +679,82 @@
         .replace(/'/g, "&#39;");
     }
 
-    // Görsel URL Güvenliği: javascript:, data:, dizin atlama (..) engellenir; yalnızca https:// veya güvenli yerel dosya adı kabul edilir
+    const DEFAULT_PRODUCT_IMAGES = {
+      alfredo: "Linguine Alfredo.jpg",
+      pesto: "Linguine Pesto.jpg",
+      bolognese: "Linguine Bolognese.jpg",
+      arrabbiata: "Linguine Arrabbiata.jpg"
+    };
+
+    function resolveFallbackImage(id, name) {
+      const key = String(id || "").toLowerCase().trim();
+      if (DEFAULT_PRODUCT_IMAGES[key]) return DEFAULT_PRODUCT_IMAGES[key];
+      const n = normalizeTr(name);
+      if (n.includes("alfredo")) return DEFAULT_PRODUCT_IMAGES.alfredo;
+      if (n.includes("pesto")) return DEFAULT_PRODUCT_IMAGES.pesto;
+      if (n.includes("bolognese")) return DEFAULT_PRODUCT_IMAGES.bolognese;
+      if (n.includes("arrabbiata")) return DEFAULT_PRODUCT_IMAGES.arrabbiata;
+      return "";
+    }
+
+    // Görsel URL Çözümleyici: Yerel dosya adları (%20 dahil), alt klasörler, Google Drive linkleri ve https:// URL'lerini güvenle destekler
     function sanitizeImageUrl(imgPath) {
-      const clean = String(imgPath || "").trim();
+      let clean = String(imgPath || "").trim();
       if (!clean) return "";
-      if (/^(javascript|data|vbscript|file):/i.test(clean)) return "";
-      if (/^https:\/\//i.test(clean)) {
+      if (/^(javascript|vbscript|file):/i.test(clean)) return "";
+      if (/^data:image\/(jpeg|jpg|png|webp|gif|avif);base64,/i.test(clean)) return clean;
+
+      // Google Drive paylaşım linkini doğrudan <img> gösterimine çevir
+      const driveMatch = clean.match(/https?:\/\/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=view&)?id=)([a-zA-Z0-9_-]+)/i);
+      if (driveMatch && driveMatch[1]) {
+        return `https://lh3.googleusercontent.com/d/${driveMatch[1]}`;
+      }
+
+      if (/^https?:\/\//i.test(clean)) {
         try {
           const parsed = new URL(clean);
-          if (parsed.protocol !== "https:") return "";
+          if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return "";
           return parsed.href;
         } catch (e) {
           return "";
         }
       }
-      if (clean.includes("..") || clean.includes("/") || clean.includes("\\")) return "";
-      if (!/^[a-zA-Z0-9ğüşıöçĞÜŞİÖÇ _.-]+$/i.test(clean)) return "";
+
+      if (clean.includes("..") || clean.includes("\\")) return "";
+      clean = clean.replace(/^\.\//, "");
+      try { clean = decodeURIComponent(clean); } catch (e) {}
+      if (!/^[a-zA-Z0-9ğüşıöçĞÜŞİÖÇ _./-]+$/i.test(clean)) return "";
       const withExt = /\.(jpg|jpeg|png|webp|gif|avif)$/i.test(clean) ? clean : (clean + ".jpg");
       return encodeURI(withExt);
     }
 
-    // Görsel yükleme hatasında şık kategori ikonuna geç
+    // Görsel yükleme hatasında alternatif dosya isimlerini dener, hiçbiri yoksa kategori ikonuna geçer
     function handleImgError(imgEl, fallbackEmoji) {
+      const tried = Number(imgEl.dataset.retryCount || "0");
+      const rawSrc = decodeURI(imgEl.getAttribute("src") || "");
+      const fileName = rawSrc.split("/").pop() || "";
+      const baseName = fileName.replace(/\.[^.]+$/, "");
+      const slug = normalizeTr(baseName).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      const shortSlug = slug.replace(/^linguine-/, "");
+
+      const candidates = [
+        fileName.toLowerCase(),
+        slug ? `${slug}.jpg` : "",
+        shortSlug ? `${shortSlug}.jpg` : "",
+        fileName ? `images/${fileName}` : "",
+        slug ? `images/${slug}.jpg` : "",
+        fileName ? `img/${fileName}` : ""
+      ].filter((v, i, arr) => v && v !== rawSrc && arr.indexOf(v) === i);
+
+      if (tried < candidates.length) {
+        imgEl.dataset.retryCount = String(tried + 1);
+        const nextSrc = encodeURI(candidates[tried]);
+        imgEl.src = nextSrc;
+        const row = imgEl.closest(".product-row");
+        if (row) row.dataset.img = candidates[tried];
+        return;
+      }
+
       const box = imgEl.parentElement;
       if (!box) return;
       box.classList.remove("zoomable", "img-loading");
@@ -911,7 +965,8 @@
           const safeDesc = escapeHtml(item.desc);
           const safeTag = escapeHtml(item.tag);
           const priceNum = Number(item.price) || 0;
-          const imgUrl = sanitizeImageUrl(item.img);
+          const rawImg = (item.img && String(item.img).trim()) ? item.img : resolveFallbackImage(item.id, item.name);
+          const imgUrl = sanitizeImageUrl(rawImg);
 
           const mediaHtml = imgUrl
             ? `<div class="product-right zoomable img-loading" tabindex="0" role="button" aria-label="${safeName} görselini büyüt">
@@ -1031,19 +1086,25 @@
     });
 
     function openLightbox(row) {
-      const imgSrc = sanitizeImageUrl(row.dataset.img);
+      const imgEl = row.querySelector(".product-right img");
+      const imgSrc = (imgEl && imgEl.getAttribute("src")) ? imgEl.getAttribute("src") : sanitizeImageUrl(row.dataset.img);
       if (!imgSrc) return;
       lastFocusedElement = document.activeElement;
+      const lb = document.getElementById("lightbox");
       document.getElementById("lbImg").src = imgSrc;
-      document.getElementById("lbImg").alt = row.dataset.name;
-      document.getElementById("lbTitle").textContent = row.dataset.name + " • " + row.dataset.price + " TL";
-      document.getElementById("lbDesc").textContent = row.querySelector(".product-desc").textContent;
-      document.getElementById("lightbox").classList.add("open");
+      document.getElementById("lbImg").alt = row.dataset.name || "";
+      document.getElementById("lbTitle").textContent = (row.dataset.name || "") + " • " + (row.dataset.price || "") + " TL";
+      const descEl = row.querySelector(".product-desc");
+      document.getElementById("lbDesc").textContent = descEl ? descEl.textContent : "";
+      lb.style.display = "flex";
+      lb.classList.add("open");
       document.getElementById("closeLightboxBtn").focus();
     }
 
     function closeLightbox() {
-      document.getElementById("lightbox").classList.remove("open");
+      const lb = document.getElementById("lightbox");
+      lb.classList.remove("open");
+      lb.style.display = "none";
       if (lastFocusedElement) lastFocusedElement.focus();
     }
     document.getElementById("closeLightboxBtn").onclick = closeLightbox;
@@ -1196,20 +1257,21 @@
       if (isVerified) {
         liveBox.classList.add("show");
         if (isRewardUnlocked) {
-          liveBox.innerHTML = `<strong style="color:var(--green)">&#127881; Onaylı Puanınız: 10 / 10 Tamamlandı!</strong><br>Bu <strong>11. siparişinizde</strong> sepetteki 1 İmza Makarna ücretsiz uygulanır (işletme onayı sonrası kart sıfırlanır).`;
+          liveBox.innerHTML = `<strong style="color:var(--green)">&#127881; ${nextOrderInCycle}. Siparişiniz (11. Sipariş Hediyesi Aktif!)</strong><br>10 onaylı siparişi tamamladınız; sepetteki 1 İmza Makarna ücretsiz uygulanır.`;
         } else if (nextOrderInCycle === 10) {
-          liveBox.innerHTML = `<strong style="color:var(--bordo)">&#127837; Onaylı Puanınız: 9 / 10</strong><br>Bu yeni döngüdeki <strong>10. siparişiniz</strong> olacak (işletme onayladığında kartınız tamamlanacak ve <strong>bir sonraki 11. siparişinizde 1 menü hediye</strong> hakkı açılacak).`;
+          liveBox.innerHTML = `<strong style="color:var(--bordo)">&#127837; ${nextOrderInCycle}. Siparişiniz (9 / 10 Tamamlandı)</strong><br>Bu sipariş onaylandığında kartınız tamamlanacak ve bir sonraki 11. siparişinizde 1 menü hediye hakkı açılacak.`;
         } else {
-          liveBox.innerHTML = `<strong style="color:var(--bordo)">&#127837; Onaylı Puanınız: ${stampsFilled} / 10${resetNote}</strong><br>Bu yeni döngüdeki <strong>${nextOrderInCycle}. siparişiniz</strong> olacak (işletme onayladığında hediye menüye <strong>${remainingBeforeNext - 1} sipariş</strong> kalacak).`;
+          liveBox.innerHTML = `<strong style="color:var(--bordo)">&#127837; ${nextOrderInCycle}. Siparişiniz (${stampsFilled} / 10${resetNote})</strong><br>İşletme onayladığında hediye menüye <strong>${remainingBeforeNext - 1} sipariş</strong> kalacak.`;
         }
       } else if (hasValidPhone) {
-        liveBox.classList.add("show");
-        liveBox.innerHTML = `<span style="color:var(--muted)">&#8987; Sadakat puanı kontrol ediliyor... (Bağlantı yoksa sipariş normal tutardan devam eder)</span>`;
+        liveBox.classList.remove("show");
+        liveBox.innerHTML = "";
       } else if (state.phone.trim().length > 0) {
         liveBox.classList.add("show");
         liveBox.innerHTML = `<span style="color:var(--warn-ink)">&#9888; Lütfen 05XX XXX XX XX formatında 11 haneli geçerli bir cep telefonu numarası girin.</span>`;
       } else {
         liveBox.classList.remove("show");
+        liveBox.innerHTML = "";
       }
 
       if (isVerified && isRewardUnlocked) {
@@ -1404,8 +1466,9 @@
 
     function closeCart() {
       const modal = document.getElementById("cartModal");
-      if (!modal.classList.contains("open")) return;
+      if (!modal.classList.contains("open") && modal.style.display !== "flex") return;
       modal.classList.remove("open");
+      modal.style.display = "none";
       if (lastFocusedElement) lastFocusedElement.focus();
     }
 
@@ -1413,7 +1476,9 @@
     document.getElementById("openCartBtn").onclick = () => {
       lastFocusedElement = document.activeElement;
       if (isValidTrMobile(state.phone)) fetchLoyaltyForSinglePhone(state.phone);
-      document.getElementById("cartModal").classList.add("open");
+      const modal = document.getElementById("cartModal");
+      modal.style.display = "flex";
+      modal.classList.add("open");
       document.getElementById("closeCartBtn").focus();
     };
 
@@ -1459,7 +1524,18 @@
       renderLoyalty();
       render();
       clearTimeout(loyaltyLookupTimer);
-      loyaltyLookupTimer = setTimeout(() => fetchLoyaltyForSinglePhone(val), 450);
+      loyaltyLookupTimer = setTimeout(() => fetchLoyaltyForSinglePhone(val), 350);
+    });
+    document.getElementById("phoneInput").addEventListener("blur", () => {
+      if (isValidTrMobile(state.phone)) {
+        clearTimeout(loyaltyLookupTimer);
+        fetchLoyaltyForSinglePhone(state.phone);
+      }
+    });
+    document.getElementById("noteInput").addEventListener("focus", () => {
+      if (state.mode === "eve" && isValidTrMobile(state.phone) && serverVerifiedCompletedCount === null) {
+        fetchLoyaltyForSinglePhone(state.phone);
+      }
     });
     bindInput("delivNameInput", "delivName");
     bindInput("addressInput", "address", (val) => {
@@ -1621,22 +1697,25 @@
           priceBlock += NL + `*Ödenecek Net Tutar:* ${calc.finalTotal} TL`;
         }
 
+        const localOrderCount = (state.localProfiles && state.localProfiles[normPhone] && Number(state.localProfiles[normPhone].orderCount)) || 0;
+        const effectiveOrderNo = calc.isVerified ? cycle.nextOrderInCycle : (localOrderCount + 1);
+        const totalOrderNo = calc.isVerified ? (cycle.totalCompleted + 1) : (localOrderCount + 1);
+
         if (isEleventhFree) {
-          details = `*Telefon (Sadakat No):* ${normPhone}` + NL +
-                    `*Sadakat Durumu:* 11. SİPARİŞ HEDİYESİ KULLANILDI (1 Menü Ücretsiz • İşletme onayı sonrası kart sıfırlanır)`;
+          details = `*Telefon:* ${normPhone}` + NL +
+                    `*Sipariş Sayısı:* ${totalOrderNo}. Sipariş (11. SİPARİŞ HEDİYESİ KULLANILDI • 1 Menü Ücretsiz)`;
         } else if (calc.isVerified && cycle.isRewardUnlocked && !calc.hasMainDish) {
-          details = `*Telefon (Sadakat No):* ${normPhone}` + NL +
-                    `*Sadakat Durumu:* 10/10 Hediye Hakkı Mevcut (Sepette ana yemek olmadığı için kullanılmadı)`;
+          details = `*Telefon:* ${normPhone}` + NL +
+                    `*Sipariş Sayısı:* ${totalOrderNo}. Sipariş (10/10 Hediye Hakkı Mevcut • Sepette ana yemek olmadığı için kullanılmadı)`;
         } else {
-          const pendingCount = cycle.nextOrderInCycle;
-          const leftAfterConfirm = 10 - pendingCount;
+          const leftAfterConfirm = Math.max(0, 10 - effectiveOrderNo);
           const statusSuffix = !calc.isVerified
-            ? "İşletme onayı sonrası sadakat kartına işlenir"
+            ? `${totalOrderNo}. Sipariş`
             : (leftAfterConfirm === 0
-                ? "Mevcut 9/10 (Bu sipariş onaylandığında 10/10 tamamlanacak ve sonraki 11. siparişte 1 menü hediye açılacak!)"
-                : `Mevcut ${cycle.stampsFilled}/10 (Bu sipariş onaylandığında ${pendingCount}/10 olacak)`);
-          details = `*Telefon (Sadakat No):* ${normPhone}` + NL +
-                    `*Sadakat Durumu:* ${statusSuffix}`;
+                ? `${totalOrderNo}. Sipariş (Kart: 9/10 • Bu sipariş onaylandığında 10/10 tamamlanacak, sonraki 11. siparişte 1 menü hediye!)`
+                : `${totalOrderNo}. Sipariş (Kart: ${cycle.stampsFilled}/10 • Bu sipariş onaylandığında ${effectiveOrderNo}/10 olacak)`);
+          details = `*Telefon:* ${normPhone}` + NL +
+                    `*Sipariş Sayısı:* ${statusSuffix}`;
         }
 
         details += NL + "*Müşteri:* " + dname;
@@ -1651,7 +1730,8 @@
         sheetPayload.location = state.locationUrl ? `${addr} | Konum: ${state.locationUrl}` : addr;
 
         if (!state.localProfiles) state.localProfiles = {};
-        state.localProfiles[normPhone] = { name: dname, address: addr };
+        const prevCount = (state.localProfiles[normPhone] && Number(state.localProfiles[normPhone].orderCount)) || 0;
+        state.localProfiles[normPhone] = { name: dname, address: addr, orderCount: prevCount + 1 };
         activeProfilePhone = normPhone;
       }
 
@@ -1728,7 +1808,9 @@
 
     function openAdmin() {
       lastFocusedElement = document.activeElement;
-      document.getElementById("adminModal").classList.add("open");
+      const am = document.getElementById("adminModal");
+      am.style.display = "flex";
+      am.classList.add("open");
       if (adminPin) {
         loadAdminDashboard();
       } else {
@@ -1739,7 +1821,9 @@
     }
 
     function closeAdmin() {
-      document.getElementById("adminModal").classList.remove("open");
+      const am = document.getElementById("adminModal");
+      am.classList.remove("open");
+      am.style.display = "none";
       if (lastFocusedElement) lastFocusedElement.focus();
     }
 

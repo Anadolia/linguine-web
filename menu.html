@@ -40,7 +40,7 @@
     .store-name { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
     .store-meta { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
 
-    /* 2'li Sipariş Tipi Seçici (Masadayım / Eve Teslimat) */
+    /* 2'li Sipariş Tipi Seçici */
     .mode-switcher { display: grid; grid-template-columns: 1fr 1fr; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 4px; margin-bottom: 10px; gap: 6px; }
     .mode-btn { border: none; background: transparent; color: var(--muted); font-family: inherit; font-size: 13px; font-weight: 700; padding: 10px 8px; border-radius: 10px; cursor: pointer; transition: all 0.15s ease; }
     .mode-btn.active { background: var(--bordo); color: var(--bg); box-shadow: 0 2px 6px rgba(110, 31, 26, 0.2); }
@@ -135,6 +135,9 @@
     .pay-btn { padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); font-family: inherit; font-size: 13px; font-weight: 700; color: var(--ink); cursor: pointer; }
     .pay-btn.active { border-color: var(--bordo); background: var(--bordo-soft); color: var(--bordo); }
 
+    /* Canlı Sadakat Durum Kutusu (Ödeme Ekranı İçi) */
+    .live-loyalty-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-top: 8px; font-size: 12.5px; display: none; }
+    .live-loyalty-box.show { display: block; }
     .reward-alert { background: rgba(31, 122, 76, 0.12); border: 1px solid var(--green); color: var(--green); padding: 11px 12px; border-radius: 12px; font-size: 12.5px; font-weight: 700; margin-top: 10px; }
     .wa-submit { width: 100%; background: var(--green); color: #fff; border: none; border-radius: 14px; padding: 15px; font-size: 15.5px; font-weight: 700; margin-top: 16px; cursor: pointer; }
     .wa-submit:disabled { opacity: 0.65; cursor: wait; }
@@ -214,7 +217,7 @@
       <a href="#icecekler" class="tab-link">Soğuk İçecekler</a>
     </nav>
 
-    <!-- DİNAMİK MENÜ KONTEYNERLERİ (E-Tablodan güncellenir, çevrimdışı ise yedek menü açılır) -->
+    <!-- DİNAMİK MENÜ KONTEYNERLERİ -->
     <div id="menuContainer">
       <!-- İMZA MAKARNALAR -->
       <section class="menu-section" id="makarnalar">
@@ -367,7 +370,9 @@
       <div id="fieldsEve" style="display:none;">
         <label class="field-label">Telefon Numaranız (Sadakat Kimliğiniz) *</label>
         <input type="tel" id="phoneInput" class="field-input" placeholder="Örn: 0555 123 45 67" />
-        <div class="field-hint">Sadakat puanlarınız bu telefon numarasına işlenir; farklı cihaz veya tarayıcıdan girseniz bile puanınız korunur.</div>
+
+        <!-- Müşterinin Ödeme Ekranında Anlık Gördüğü Sadakat Durumu -->
+        <div id="liveLoyaltyBox" class="live-loyalty-box"></div>
 
         <div id="rewardBox" class="reward-alert" style="display:none;">
           &#127881; 10 Siparişi Tamamladınız! 11. Sipariş Hediyeniz Aktif: Sepetinizdeki 1 adet İmza Makarna ÜCRETSİZ düşüldü.
@@ -408,10 +413,11 @@
   <script>
     const WHATSAPP_NO = "905542016055";
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzdl81iwmRz1fpVh7BbgqP5vC9IltXtOg8aXVTiwVGzI2XKfJZA6TlsNgqYw_UYNR-7/exec";
-    const STORAGE_KEY = "linguine_state_v3";
+    const STORAGE_KEY = "linguine_state_v4";
     const NL = "\n";
 
     let remoteLoyaltyMap = {};
+    let isRemoteSynced = false;
 
     let state = {
       cart: {},
@@ -464,10 +470,14 @@
     // E-Tablodan Canlı Menü ve Merkezi Sadakat Puanlarını Yükle
     async function syncFromSheet() {
       try {
-        const res = await fetch(SCRIPT_URL + "?action=init&t=" + Date.now());
+        const res = await fetch(SCRIPT_URL + "?action=init&t=" + Date.now(), {
+          method: "GET",
+          redirect: "follow"
+        });
         const data = await res.json();
         if (!data || !data.ok) return;
 
+        isRemoteSynced = true;
         if (data.loyalty && typeof data.loyalty === "object") {
           Object.keys(data.loyalty).forEach(k => {
             const norm = normalizePhone(k);
@@ -482,7 +492,7 @@
         renderLoyalty();
         render();
       } catch (err) {
-        console.warn("E-Tablo senkronizasyonu yedek modda:", err);
+        console.warn("E-Tablo senkronizasyonu bekleniyor:", err);
       }
     }
 
@@ -608,7 +618,6 @@
 
     function renderLoyalty() {
       const completed = getCompletedOrdersForPhone(state.phone);
-      const cycleCount = completed % 11; // Her 10 siparişte 11. sipariş hediye, sonra yeni döngü başlar
       const isRewardUnlocked = completed > 0 && (completed % 10 === 0) && (completed !== Number(state.lastRedeemedAt || -1));
       const stampsFilled = isRewardUnlocked ? 10 : (completed % 10);
 
@@ -624,7 +633,21 @@
 
       const subText = document.getElementById("loyaltySubText");
       const rewardBox = document.getElementById("rewardBox");
+      const liveBox = document.getElementById("liveLoyaltyBox");
       const normPhone = normalizePhone(state.phone);
+
+      if (normPhone && normPhone.length >= 10) {
+        liveBox.classList.add("show");
+        if (isRewardUnlocked) {
+          liveBox.innerHTML = `<strong style="color:var(--green)">&#127881; Sadakat Durumunuz: 10 / 10 Tamamlandı!</strong><br>Bu <strong>11. siparişinizde</strong> sepetteki 1 İmza Makarna ücretsiz uygulanıyor.`;
+        } else {
+          const nextOrderNum = stampsFilled + 1;
+          const remaining = 10 - stampsFilled;
+          liveBox.innerHTML = `<strong style="color:var(--bordo)">&#127837; Kayıtlı Puanınız: ${stampsFilled} / 10</strong><br>Bu <strong>${nextOrderNum}. siparişiniz</strong> olacak (11. siparişteki hediye menüye ${remaining} sipariş kaldı).`;
+        }
+      } else {
+        liveBox.classList.remove("show");
+      }
 
       if (isRewardUnlocked) {
         subText.innerHTML = `<strong style="color:var(--green)">Tebrikler! 10 siparişi tamamladınız. Bu (11.) siparişinizde 1 İmza Makarna ÜCRETSİZ!</strong>`;
@@ -632,7 +655,7 @@
       } else {
         const remaining = 10 - stampsFilled;
         subText.textContent = normPhone
-          ? `Telefon: ${state.phone} • 11. siparişteki ücretsiz menüye ${remaining} sipariş kaldı.`
+          ? `Telefon: ${state.phone} • Mevcut Puan: ${stampsFilled}/10 • Hediye menüye ${remaining} sipariş kaldı.`
           : "Eve teslimat siparişlerinizde telefon numaranız sadakat kimliğiniz olarak kullanılır (10 sipariş sonrası 11. siparişte 1 menü ücretsiz).";
         rewardBox.style.display = "none";
       }
@@ -730,7 +753,10 @@
     }
 
     function closeCart() { document.getElementById("cartModal").classList.remove("open"); }
-    document.getElementById("openCartBtn").onclick = () => document.getElementById("cartModal").classList.add("open");
+    document.getElementById("openCartBtn").onclick = () => {
+      syncFromSheet(); // Modal açılırken en güncel puanı çek
+      document.getElementById("cartModal").classList.add("open");
+    };
     document.getElementById("clearCartBtn").onclick = () => {
       if (confirm("Sepetteki tüm ürünleri temizlemek istiyor musunuz?")) { state.cart = {}; render(); }
     };
@@ -761,17 +787,27 @@
     bindInput("addressInput", "address");
     bindInput("noteInput", "note");
 
-    // Siparişi Merkezi Google E-Tablo'ya Gönder
+    // Siparişi Merkezi Google E-Tablo'ya Gönder (CORS güvenli no-cors / text-plain destekli)
     async function postOrderToSheet(payload) {
       try {
         const res = await fetch(SCRIPT_URL, {
           method: "POST",
+          redirect: "follow",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
         });
         const data = await res.json();
         return data && data.orderNo ? data.orderNo : "";
       } catch (e) {
+        // Yönlendirme CORS engeline takılırsa no-cors ile kaydı garanti altına al
+        try {
+          await fetch(SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+        } catch (err2) {}
         return "";
       }
     }
@@ -835,11 +871,14 @@
           priceBlock = `*Ara Toplam:* ${calc.subtotal} TL` + NL +
                        `*11. Sipariş Hediyesi (1x ${calc.highestMainName}):* -${calc.discount} TL` + NL +
                        `*Ödenecek Net Tutar:* ${calc.finalTotal} TL`;
-          details = `*Telefon (Sadakat No):* ${state.phone} (11. SİPARİŞ - 1 MENÜ ÜCRETSİZ!)`;
+          details = `*Telefon (Sadakat No):* ${normPhone}` + NL +
+                    `*Sadakat Puanı:* 11. SİPARİŞ HEDİYESİ KULLANILDI (1 Menü Ücretsiz!)`;
           state.lastRedeemedAt = prevCompleted;
         } else {
           const newDisplayCount = (prevCompleted % 10) + 1;
-          details = `*Telefon (Sadakat No):* ${state.phone} (Tamamlanan Sipariş: ${newDisplayCount} / 10)`;
+          const leftToReward = 10 - newDisplayCount;
+          details = `*Telefon (Sadakat No):* ${normPhone}` + NL +
+                    `*Sadakat Puanı:* ${newDisplayCount} / 10 (Ücretsiz menüye ${leftToReward} sipariş kaldı)`;
         }
 
         details += NL + "*Müşteri:* " + dname;

@@ -7,7 +7,10 @@
 <style>
 body{background:#F6F2E9;color:#1E1D1B;font-family:sans-serif;margin:0;padding:16px 16px 90px}
 header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #E5DEC9;padding-bottom:12px;margin-bottom:16px}
-h1{color:#6E1F1A;font-size:22px;margin:0}
+.brand{display:flex;align-items:center;gap:10px}
+.back{text-decoration:none;color:#1E1D1B;background:rgba(110,31,26,.08);padding:6px 10px;border-radius:8px;font-size:13px;font-weight:bold}
+h1{margin:0;font-size:22px}
+h1 a{color:#6E1F1A;text-decoration:none}
 h2{font-size:17px;margin:20px 0 10px}
 .card{background:#FDFBF7;border:1px solid #E5DEC9;border-radius:12px;padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .card p{margin:4px 0;font-size:13px;color:#66615B}
@@ -25,7 +28,13 @@ input{width:100%;padding:10px;margin:8px 0;border:1px solid #E5DEC9;border-radiu
 </style>
 </head>
 <body>
-<header><h1>Linguine</h1><small>#InPastaWeTrust</small></header>
+<header>
+  <div class="brand">
+    <a href="/" class="back">&larr; Ana Sayfa</a>
+    <h1><a href="/">Linguine</a></h1>
+  </div>
+  <small>#InPastaWeTrust</small>
+</header>
 
 <h2>İmza Makarnalar</h2>
 <div class="card" data-n="Linguine Alfredo" data-p="210"><div><b>Linguine Alfredo</b><p>İpeksi krema, sotelenmiş mantar, karabiber ve yıllanmış parmesan.</p><span class="price">210 ₺</span></div><div class="c"></div></div>

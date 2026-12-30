@@ -546,7 +546,7 @@
       </div>
 
       <div id="adminLoginBox">
-        <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">Sipariş durumlarını yönetmek, günlük satış ve ürün performansını görmek için Google E-Tablo <strong>Ayarlar</strong> sekmesindeki 6 haneli <code>adminPinBilgi</code> kodunu girin.</p>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">Sipariş durumlarını yönetmek, günlük satış ve ürün performansını görmek için işletme giriş şifrenizi girin.</p>
         <input type="password" id="adminPinInput" class="field-input" inputmode="numeric" maxlength="12" placeholder="İşletme PIN Kodu" />
         <button type="button" class="wa-submit" id="adminLoginBtn" style="margin-top:10px;">Panele Giriş Yap</button>
       </div>
@@ -576,8 +576,11 @@
   </div>
 
   <script>
+    // =========================================================================
+    // YENİ APPS SCRIPT WEB UYGULAMASI URL'SİNİ AŞAĞIDAKİ TIRNAK İÇİNE YAPIŞTIRIN:
+    // =========================================================================
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbySuPUycH_T_ZjARl4C_inkRcDOH8M4Dj-gBcq2SResQT7h-d5q-bF34ZjjBNF-utEI/exec";
     const WHATSAPP_NO = "905542016055";
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxceGsAI36ixQyCGHVZ8LVrkX1dm1Wm5yMBUN_XIWsh3Xjwuu2iCPpdj_Ndip9e3QPirg/exec";
     const STORAGE_KEY = "linguine_state_v9";
     const MENU_CACHE_KEY = "linguine_menu_cache_v9";
     const CLIENT_ID_KEY = "linguine_client_id_v9";
@@ -813,6 +816,10 @@
 
     // 1. E-Tablodan güncel menü ve ayarları çek (Gerçek yükleniyor göstergesi + kesinti/önbellek açıklaması)
     async function syncPublicMenu() {
+      if (!SCRIPT_URL || SCRIPT_URL.includes("BURAYA_YENI")) {
+        setSyncBanner(null, "");
+        return;
+      }
       setSyncBanner("loading", "Güncel menü ve fiyatlar yükleniyor...");
 
       // Önceden önbelleğe alınmış menü varsa hızlı ilk boyama için uygula

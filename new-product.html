@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linguine • Yeni Ürün Ekle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F6F2E9;
+      --surface: #FDFBF7;
+      --surface-soft: #EFE9DD;
+      --text: #1E1D1B;
+      --muted: #6C665D;
+      --accent: #6E1F1A;
+      --accent-hover: #561612;
+      --accent-soft: #F3E6E4;
+      --green: #166534;
+      --green-soft: #DCFCE7;
+      --border: #E4DDD0;
+      --radius-lg: 18px;
+      --shadow: 0 10px 28px rgba(30, 29, 27, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 56px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(253, 251, 247, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .topbar-actions { display: flex; gap: 8px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 11px;
+      padding: 9px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      transition: all 0.15s ease;
+    }
+    .btn:hover { background: var(--surface-soft); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-green {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+    }
+    .btn-green:hover { background: #14532D; }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 22px 18px;
+    }
+
+    .form-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .form-header h1 { font-size: 21px; font-weight: 800; margin-bottom: 4px; }
+    .form-header p { font-size: 13px; color: var(--muted); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .label-sm {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .field-input, .field-select, .field-textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .field-input:focus, .field-select:focus, .field-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .field-textarea { resize: vertical; min-height: 92px; }
+
+    .img-box {
+      background: #FAF7F0;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .img-row {
+      display: grid;
+      grid-template-columns: 52px 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+    .thumb {
+      width: 52px;
+      height: 52px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      overflow: hidden;
+    }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+    .status-banner {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .status-banner.error { display: block; background: #FEE2E2; color: #991B1B; border: 1px solid #FECACA; }
+    .status-banner.success { display: block; background: var(--green-soft); color: var(--green); border: 1px solid #BBF7D0; }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .toggle-label input { width: 18px; height: 18px; accent-color: var(--green); }
+
+    @media (max-width: 640px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-title">&#9881; Linguine &bull; Yeni Ürün Ekle</div>
+      <div class="topbar-actions">
+        <a href="admin.html" class="btn">&larr; Kontrol Ekranına Dön</a>
+        <a href="menu.html" class="btn">Canlı Menü</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="form-card">
+      <div class="form-header">
+        <h1>Menüye Yeni Ürün Tanımla</h1>
+        <p>Buradan eklediğiniz ürün doğrudan Google E-Tablo <strong>Menü</strong> sekmesine kaydedilir ve canlı menüde görünür.</p>
+      </div>
+
+      <div id="formBanner" class="status-banner" role="alert"></div>
+
+      <!-- Doğrudan bu sayfa açıldıysa ve oturumda PIN yoksa görünür -->
+      <div id="pinRow" style="display:none; background:var(--accent-soft); padding:12px; border-radius:12px;">
+        <label class="label-sm" for="directPinInput">İşletme PIN Kodu (Doğrulama İçin)</label>
+        <input type="password" id="directPinInput" class="field-input" inputmode="numeric" maxlength="12" placeholder="İşletme PIN kodunuzu girin" />
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label class="label-sm" for="prodCat">Kategori *</label>
+          <select id="prodCat" class="field-select">
+            <option value="main">İmza Makarna</option>
+            <option value="extra">Ekstra</option>
+            <option value="drink">Soğuk İçecek</option>
+          </select>
+        </div>
+        <div>
+          <label class="label-sm" for="prodPrice">Satış Fiyatı (TL) *</label>
+          <input type="number" id="prodPrice" class="field-input" min="0" step="1" placeholder="Örn: 220" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label class="label-sm" for="prodName">Ürün Adı *</label>
+          <input type="text" id="prodName" class="field-input" maxlength="120" placeholder="Örn: Linguine Truffle Funghi" />
+        </div>
+        <div>
+          <label class="label-sm" for="prodTag">Öne Çıkan Etiket / Rozet (İsteğe Bağlı)</label>
+          <input type="text" id="prodTag" class="field-input" maxlength="80" placeholder="Örn: ★ Şefin Önerisi" />
+        </div>
+      </div>
+
+      <div>
+        <label class="label-sm" for="prodDesc">Ürün İçeriği ve Açıklaması *</label>
+        <textarea id="prodDesc" class="field-textarea" maxlength="800" placeholder="Ürünün malzemelerini, sos yapısını ve porsiyon detaylarını yazın..."></textarea>
+      </div>
+
+      <div>
+        <span class="label-sm">Ürün Görselleri (En Fazla 3 Fotoğraf — GitHub Klasöründeki Dosya Adı veya https:// Linki)</span>
+        <div class="img-box">
+          <div class="img-row">
+            <div class="thumb" id="prev1">1. Foto</div>
+            <input type="text" id="prodImg1" class="field-input" placeholder="1. Ana Görsel (Örn: Linguine Truffle.jpg)" oninput="updatePreview(1)" />
+          </div>
+          <div class="img-row">
+            <div class="thumb" id="prev2">2. Foto</div>
+            <input type="text" id="prodImg2" class="field-input" placeholder="2. Görsel (İsteğe bağlı)" oninput="updatePreview(2)" />
+          </div>
+          <div class="img-row">
+            <div class="thumb" id="prev3">3. Foto</div>
+            <input type="text" id="prodImg3" class="field-input" placeholder="3. Görsel (İsteğe bağlı)" oninput="updatePreview(3)" />
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding-top:8px; border-top:1px solid var(--border);">
+        <label class="toggle-label">
+          <input type="checkbox" id="prodActive" checked />
+          <span>Kaydedilir Kaydedilmez Menüde Yayınla</span>
+        </label>
+        <button type="button" class="btn btn-green" id="createBtn" style="padding:12px 22px; font-size:14px;">+ Ürünü Menüye Kaydet</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // YENİ APPS SCRIPT WEB UYGULAMASI URL'SİNİ AŞAĞIDAKİ TIRNAK İÇİNE YAPIŞTIRIN:
+    // =========================================================================
+    const SCRIPT_URL = "BURAYA_YENI_APPS_SCRIPT_URL_YAPISTIRIN";
+    const PIN_STORAGE_KEY = "linguine_admin_pin_session";
+
+    const savedPin = sessionStorage.getItem(PIN_STORAGE_KEY) || "";
+    if (!savedPin) {
+      document.getElementById("pinRow").style.display = "block";
+    }
+
+    function showBanner(type, text) {
+      const el = document.getElementById("formBanner");
+      if (!text) {
+        el.className = "status-banner";
+        el.textContent = "";
+        return;
+      }
+      el.className = "status-banner " + type;
+      el.textContent = text;
+    }
+
+    function updatePreview(num) {
+      const val = document.getElementById("prodImg" + num).value.trim();
+      const box = document.getElementById("prev" + num);
+      if (!val || /^(javascript|data|vbscript|file):/i.test(val)) {
+        box.textContent = num + ". Foto";
+        return;
+      }
+      box.innerHTML = `<img src="${val.replace(/"/g, "&quot;")}" alt="" onerror="this.parentElement.textContent='${num}. Foto'" />`;
+    }
+
+    document.getElementById("createBtn").onclick = async () => {
+      if (!SCRIPT_URL || SCRIPT_URL.includes("BURAYA_YENI")) {
+        showBanner("error", "SCRIPT_URL ayarlanmamış. new-product.html dosyasına Apps Script URL'nizi yapıştırın.");
+        return;
+      }
+
+      const pin = savedPin || document.getElementById("directPinInput").value.trim();
+      const cat = document.getElementById("prodCat").value;
+      const name = document.getElementById("prodName").value.trim();
+      const price = Number(document.getElementById("prodPrice").value);
+      const tag = document.getElementById("prodTag").value.trim();
+      const desc = document.getElementById("prodDesc").value.trim();
+      const active = document.getElementById("prodActive").checked;
+      const images = [
+        document.getElementById("prodImg1").value.trim(),
+        document.getElementById("prodImg2").value.trim(),
+        document.getElementById("prodImg3").value.trim()
+      ].filter(Boolean);
+
+      if (!pin) {
+        showBanner("error", "Lütfen işletme PIN kodunu girin.");
+        return;
+      }
+      if (name.length < 2) {
+        showBanner("error", "Lütfen geçerli bir ürün adı girin.");
+        return;
+      }
+      if (!isFinite(price) || price < 0) {
+        showBanner("error", "Lütfen geçerli bir satış fiyatı (TL) girin.");
+        return;
+      }
+
+      const btn = document.getElementById("createBtn");
+      btn.disabled = true;
+      btn.textContent = "Kaydediliyor...";
+      showBanner("", "");
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "create_product",
+            pin,
+            cat,
+            name,
+            price,
+            tag,
+            desc,
+            images,
+            active
+          })
+        });
+        const data = await res.json();
+        if (!data || !data.ok) {
+          showBanner("error", (data && data.error) || "Ürün eklenemedi.");
+        } else {
+          sessionStorage.setItem(PIN_STORAGE_KEY, pin);
+          showBanner("success", `"${name}" (${price} TL) menüye başarıyla eklendi! Kontrol ekranına dönebilir veya yeni bir ürün daha ekleyebilirsiniz.`);
+          document.getElementById("prodName").value = "";
+          document.getElementById("prodPrice").value = "";
+          document.getElementById("prodTag").value = "";
+          document.getElementById("prodDesc").value = "";
+          document.getElementById("prodImg1").value = "";
+          document.getElementById("prodImg2").value = "";
+          document.getElementById("prodImg3").value = "";
+          updatePreview(1);
+          updatePreview(2);
+          updatePreview(3);
+        }
+      } catch (err) {
+        showBanner("error", "Sunucu bağlantı hatası: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "+ Ürünü Menüye Kaydet";
+      }
+    };
+  </script>
+</body>
+</html>

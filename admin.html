@@ -3,260 +3,225 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Linguine | İşletme & Kurye Yönetim Paneli</title>
+  <title>Linguine • İşletme Kontrol Paneli</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #f4f2ef; color: #1e1b18; padding-bottom: 40px; }
-    header {
-      background: #1e1b18; color: #fff; padding: 16px;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    header h1 { font-size: 17px; color: #f5b971; }
-    .container { max-width: 900px; margin: 0 auto; padding: 16px; }
-    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
-    .tab-btn {
-      padding: 10px 16px; border-radius: 10px; border: 1px solid #dcd5cd;
-      background: #fff; font-weight: 700; cursor: pointer; font-size: 13px;
-    }
-    .tab-btn.active { background: #1e1b18; color: #fff; border-color: #1e1b18; }
-    .card {
-      background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 12px;
-      border: 1px solid #e5dfd7; box-shadow: 0 2px 6px rgba(0,0,0,0.03);
-    }
-    .order-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .badge { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; background: #eee; }
-    .badge.Yeni { background: #fff3cd; color: #664d03; }
-    .badge.Onaylandı { background: #cfe2ff; color: #084298; }
-    .badge.Hazırlanıyor { background: #ffe5d0; color: #984c0c; }
-    .badge.Yolda { background: #d1e7dd; color: #0f5132; }
-    .badge.Teslim { background: #e2e3e5; color: #41464b; }
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    .btn {
-      padding: 9px 12px; border-radius: 9px; border: none; font-size: 12.5px;
-      font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
-    }
-    .btn-wa-ok { background: #25d366; color: #fff; }
-    .btn-wa-way { background: #0d6efd; color: #fff; }
-    .btn-courier { background: #6f42c1; color: #fff; }
-    .btn-done { background: #198754; color: #fff; }
-    .btn-cancel { background: #dc3545; color: #fff; }
-    .crm-table { width: 100%; border-collapse: collapse; font-size: 13px; background: #fff; border-radius: 12px; overflow: hidden; }
-    .crm-table th, .crm-table td { padding: 10px 12px; border-bottom: 1px solid #eee; text-align: left; }
-    .crm-table th { background: #1e1b18; color: #fff; }
+    :root { --bg: #F6F2E9; --surface: #FDFBF7; --ink: #1E1D1B; --muted: #5C5751; --bordo: #6E1F1A; --border: #E5DEC9; --green: #1F7A4C; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--ink); font-family: 'Plus Jakarta Sans', sans-serif; padding: 16px; max-width: 760px; margin: 0 auto; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    h1 { font-size: 20px; font-weight: 800; color: var(--bordo); }
+    .btn { background: var(--bordo); color: #fff; border: none; padding: 10px 14px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-green { background: var(--green); }
+    .btn-outline { background: var(--surface); color: var(--ink); border: 1px solid var(--border); }
+    .login-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; max-width: 380px; margin: 60px auto; text-align: center; }
+    .input { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 15px; margin: 12px 0; text-align: center; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .kpi small { color: var(--muted); font-size: 11.5px; display: block; }
+    .kpi strong { font-size: 18px; font-weight: 800; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; overflow-x: auto; }
+    .tab { padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); font-weight: 700; font-size: 13px; cursor: pointer; }
+    .tab.active { background: var(--bordo); color: #fff; border-color: var(--bordo); }
+    .order-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+    .order-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+    select { padding: 7px 10px; border-radius: 8px; border: 1.5px solid var(--bordo); font-weight: 700; font-family: inherit; background: #fff; }
+    .wa-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
+    table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 12px; overflow: hidden; font-size: 13px; }
+    th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: rgba(110,31,26,0.06); font-weight: 800; }
   </style>
 </head>
 <body>
-  <header>
-    <h1>LINGUINE • Sipariş & Müşteri Yönetimi</h1>
-    <button onclick="loadDashboard()" style="background:#332e2a;color:#fff;border:none;padding:7px 12px;border-radius:8px;cursor:pointer;">↻ Yenile</button>
-  </header>
+  <div id="loginBox" class="login-card">
+    <h2>Linguine İşletme Girişi</h2>
+    <p style="font-size:13px;color:var(--muted);margin-top:6px;">Sipariş yönetimi ve müşteri listesi için PIN girin.</p>
+    <input type="password" id="pinInput" class="input" placeholder="PIN Kodu (Varsayılan: 1453)" />
+    <button class="btn" style="width:100%;justify-content:center;" onclick="login()">Giriş Yap</button>
+  </div>
 
-  <div class="container">
+  <div id="panelBox" style="display:none;">
+    <div class="top-bar">
+      <h1>Linguine Kontrol Paneli</h1>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-outline" onclick="loadData()">Yenile</button>
+        <a href="index.html" class="btn btn-outline">Menüye Dön</a>
+      </div>
+    </div>
+
+    <div class="kpi-grid" id="kpiGrid"></div>
+
     <div class="tabs">
-      <button class="tab-btn active" id="tabOrders" onclick="switchTab('orders')">📦 Canlı Siparişler</button>
-      <button class="tab-btn" id="tabCrm" onclick="switchTab('crm')">📣 Müşteri Veritabanı (Reklam Listesi)</button>
+      <button class="tab active" onclick="switchTab('orders', this)">Aktif Siparişler</button>
+      <button class="tab" onclick="switchTab('customers', this)">Müşteri &amp; Reklam Listesi</button>
+      <button class="tab" onclick="switchTab('products', this)">Ürün Satışları</button>
     </div>
 
-    <div id="ordersView">
-      <div id="ordersList">Yükleniyor...</div>
-    </div>
-
-    <div id="crmView" style="display:none;">
-      <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-        <div>
-          <strong>Kayıtlı Müşteri Havuzu</strong>
-          <p style="font-size:12px;color:#6e655f;">Sipariş veren tüm müşteriler otomatik olarak tekilleştirilir ve reklam/kampanya için saklanır.</p>
-        </div>
-        <button class="btn btn-wa-ok" onclick="exportCrmCsv()">⬇ CSV / Excel İndir</button>
-      </div>
-      <div style="overflow-x:auto;">
-        <table class="crm-table">
-          <thead>
-            <tr>
-              <th>Müşteri Adı</th>
-              <th>Telefon</th>
-              <th>Sipariş Sayısı</th>
-              <th>Toplam Harcama</th>
-              <th>Son Sipariş</th>
-              <th>Reklam İzni</th>
-              <th>İşlem</th>
-            </tr>
-          </thead>
-          <tbody id="crmBody"></tbody>
-        </table>
-      </div>
-    </div>
+    <div id="tab-orders"></div>
+    <div id="tab-customers" style="display:none;"></div>
+    <div id="tab-products" style="display:none;"></div>
   </div>
 
   <script>
-    // KENDİ GOOGLE APPS SCRIPT WEB APP URL'NİZİ BURAYA YAPIŞTIRIN
-    const API_URL = "https://script.google.com/macros/s/BURAYA_KENDI_SCRIPT_URL_GELECEK/exec";
-    // SİTENİZİN YAYINLANDIĞI ANA ADRES (Sonunda / olmadan)
-    const SITE_BASE_URL = window.location.origin + window.location.pathname.replace(/\/admin\.html$/, "");
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw_uIE1qD4_Ha0zqbQj5puIl9SFyOrKm0cMy9BTW935P0Ob_O8AoRnwDngjFvvHhONl/exec";
+    let adminPin = sessionStorage.getItem("lng_pin") || "";
 
-    let ordersData = [];
-    let customersData = [];
-
-    function switchTab(tab) {
-      document.getElementById("tabOrders").classList.toggle("active", tab === "orders");
-      document.getElementById("tabCrm").classList.toggle("active", tab === "crm");
-      document.getElementById("ordersView").style.display = tab === "orders" ? "block" : "none";
-      document.getElementById("crmView").style.display = tab === "crm" ? "block" : "none";
+    function baseUrl() {
+      return window.location.href.substring(0, window.location.href.lastIndexOf("/") + 1);
     }
 
-    async function loadDashboard() {
-      const list = document.getElementById("ordersList");
-      if (!API_URL.startsWith("http") || API_URL.includes("BURAYA_KENDI")) {
-        list.innerHTML = `<div class="card">⚠️ Lütfen kod içindeki <strong>API_URL</strong> alanına kendi Google Apps Script adresinizi yapıştırın.</div>`;
-        return;
+    function toWaPhone(p) {
+      let d = String(p || "").replace(/\D/g, "");
+      if (d.startsWith("0")) d = "90" + d.slice(1);
+      return d;
+    }
+
+    function login() {
+      adminPin = document.getElementById("pinInput").value.trim();
+      if (!adminPin) return;
+      sessionStorage.setItem("lng_pin", adminPin);
+      loadData();
+    }
+
+    function switchTab(name, el) {
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      el.classList.add("active");
+      ["orders", "customers", "products"].forEach(k => {
+        document.getElementById("tab-" + k).style.display = k === name ? "block" : "none";
+      });
+    }
+
+    function buildCustomerWaLink(order, statusOverride) {
+      const st = statusOverride || order.status;
+      const waPhone = toWaPhone(order.phone);
+      if (!waPhone) return "";
+
+      const trackLink = `${baseUrl()}takip.html?ref=${encodeURIComponent(order.orderRef)}`;
+      let text = `Merhaba ${order.name || ""}, Linguine siparişiniz (${order.orderRef}) `;
+
+      if (st === "Onaylandı") {
+        text += `onaylandı! Taze makarnanız hazırlanmaya başlıyor.`;
+      } else if (st === "Hazırlanıyor") {
+        text += `şu an mutfağımızda taze olarak hazırlanıyor.`;
+      } else if (st === "Yolda") {
+        text += `hazırlandı ve kuryemiz yola çıktı!\n\nKuryemizin konumunu haritadan canlı takip etmek için tıklayın:\n${trackLink}`;
+      } else if (st === "Teslim Edildi") {
+        text += `teslim edildi. Afiyet olsun!`;
+      } else {
+        text += `durumu güncellendi: ${st}`;
       }
+
+      return `https://wa.me/${waPhone}?text=${encodeURIComponent(text)}`;
+    }
+
+    function buildCourierWaLink(order) {
+      const courierLink = `${baseUrl()}kurye.html?ref=${encodeURIComponent(order.orderRef)}`;
+      const text = `YENİ TESLİMAT (${order.orderRef})\nMüşteri: ${order.name}\nTel: ${order.phone}\nAdres: ${order.location}\nTutar: ${order.netTotal} TL (${order.payMethod})\n\nCanlı konum paylaşımını başlatmak için tıkla:\n${courierLink}`;
+      return `https://wa.me/?text=${encodeURIComponent(text)}`;
+    }
+
+    async function updateStatus(orderRef, newStatus, orderObj) {
       try {
-        const res = await fetch(`${API_URL}?action=get_admin_data`);
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "update_status", pin: adminPin, orderRef, status: newStatus })
+        });
         const data = await res.json();
-        ordersData = data.orders || [];
-        customersData = data.customers || [];
-        renderOrders();
-        renderCrm();
+        if (data && data.ok) {
+          const waLink = buildCustomerWaLink(orderObj, newStatus);
+          if (waLink && confirm(`Durum "${newStatus}" yapıldı. Müşteriye WhatsApp bilgilendirme mesajı açılsın mı?`)) {
+            window.open(waLink, "_blank");
+          }
+          loadData();
+        } else {
+          alert("Güncellenemedi.");
+        }
       } catch (e) {
-        list.innerHTML = `<div class="card">Veriler çekilirken hata oluştu: ${e.message}</div>`;
+        alert("Bağlantı hatası.");
       }
     }
 
-    function renderOrders() {
-      const list = document.getElementById("ordersList");
-      if (!ordersData.length) {
-        list.innerHTML = `<div class="card">Henüz sipariş bulunmuyor.</div>`;
-        return;
-      }
-      list.innerHTML = ordersData.map(o => {
-        const trackLink = `${SITE_BASE_URL}/takip.html?ref=${encodeURIComponent(o.orderRef)}`;
-        const courierLink = `${SITE_BASE_URL}/kurye.html?ref=${encodeURIComponent(o.orderRef)}`;
-        return `
-          <div class="card">
-            <div class="order-top">
-              <div>
-                <strong>#${o.orderRef}</strong> • ${o.customerName} (${o.orderType})
-                <div style="font-size:12px;color:#6e655f;">${o.createdAt} • Tel: +${o.customerPhone}</div>
-              </div>
-              <span class="badge ${o.status.split(' ')[0]}">${o.status}</span>
-            </div>
-            <div style="font-size:13.5px;margin:6px 0;"><strong>Ürünler:</strong> ${o.itemsText}</div>
-            <div style="font-size:13px;color:#444;"><strong>Adres/Masa:</strong> ${o.addressOrTable}</div>
-            ${o.note ? `<div style="font-size:12.5px;color:#a3460e;margin-top:4px;"><strong>Not:</strong> ${o.note}</div>` : ""}
-            <div style="font-weight:800;margin-top:6px;">Tutar: ${o.totalAmount} ₺</div>
+    async function loadData() {
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=admin_data&pin=${encodeURIComponent(adminPin)}&t=${Date.now()}`);
+        const data = await res.json();
+        if (!data || !data.ok) {
+          alert(data.error || "Hatalı PIN");
+          sessionStorage.removeItem("lng_pin");
+          return;
+        }
 
-            <div class="actions">
-              <button class="btn btn-wa-ok" onclick="changeStatusAndWhatsApp('${o.orderRef}', 'Onaylandı')">
-                ✅ Onayla & Müşteriye WA Mesajı
-              </button>
-              <button class="btn btn-wa-way" onclick="changeStatusAndWhatsApp('${o.orderRef}', 'Yolda')">
-                🛵 Yola Çıktı & Canlı Takip Linki Gönder
-              </button>
-              <button class="btn btn-courier" onclick="sendCourierLink('${o.orderRef}')">
-                📍 Kuryeye Konum Linki At
-              </button>
-              <button class="btn btn-done" onclick="changeStatusOnly('${o.orderRef}', 'Teslim Edildi')">
-                🏁 Teslim Edildi
-              </button>
-              <button class="btn btn-cancel" onclick="changeStatusOnly('${o.orderRef}', 'İptal')">
-                ✖ İptal
-              </button>
-            </div>
-          </div>
+        document.getElementById("loginBox").style.display = "none";
+        document.getElementById("panelBox").style.display = "block";
+
+        const k = data.kpis;
+        document.getElementById("kpiGrid").innerHTML = `
+          <div class="kpi"><small>Bugünkü Ciro</small><strong>${k.todayRevenue} TL</strong></div>
+          <div class="kpi"><small>Bugünkü Sipariş (${k.todayPending} Bekleyen)</small><strong>${k.todayCount} Adet</strong></div>
+          <div class="kpi"><small>Masa / Eve</small><strong>${k.todayTable} / ${k.todayDelivery}</strong></div>
+          <div class="kpi"><small>Kayıtlı Müşteri (Reklam Havuzu)</small><strong>${k.totalCustomers} Kişi</strong></div>
         `;
-      }).join("");
-    }
 
-    async function updateStatusBackend(orderRef, status) {
-      await fetch(API_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "update_status", orderRef, status })
-      });
-    }
+        const statuses = ["Onay Bekliyor", "Onaylandı", "Hazırlanıyor", "Yolda", "Teslim Edildi", "İptal Edildi"];
+        document.getElementById("tab-orders").innerHTML = data.recentOrders.map((o, idx) => {
+          const opts = statuses.map(s => `<option value="${s}" ${o.status === s ? "selected" : ""}>${s}</option>`).join("");
+          const custWa = buildCustomerWaLink(o);
+          const courWa = o.mode === "Eve Teslimat" ? buildCourierWaLink(o) : "";
 
-    async function changeStatusOnly(orderRef, status) {
-      await updateStatusBackend(orderRef, status);
-      const target = ordersData.find(x => x.orderRef === orderRef);
-      if (target) target.status = status;
-      renderOrders();
-    }
+          return `<div class="order-card">
+            <div class="order-head">
+              <strong>${o.orderRef} • ${o.mode}</strong>
+              <select id="sel_${idx}">${opts}</select>
+            </div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">${o.date} • ${o.name || "Masa"} ${o.phone ? "(" + o.phone + ")" : ""}</div>
+            <div style="font-size:13.5px;margin-bottom:4px;">${o.items}</div>
+            <div style="font-size:13px;font-weight:700;">Toplam: ${o.netTotal} TL • ${o.payMethod}</div>
+            <div style="font-size:12px;color:var(--muted);">Konum/Masa: ${o.location}</div>
+            <div class="wa-actions">
+              ${custWa ? `<a href="${custWa}" target="_blank" class="btn btn-green">Müşteriye WhatsApp At</a>` : ""}
+              ${courWa ? `<a href="${courWa}" target="_blank" class="btn">Kuryeye Gönder &amp; Takip Linki</a>` : ""}
+            </div>
+          </div>`;
+        }).join("");
 
-    async function changeStatusAndWhatsApp(orderRef, status) {
-      const o = ordersData.find(x => x.orderRef === orderRef);
-      if (!o) return;
+        data.recentOrders.forEach((o, idx) => {
+          const sel = document.getElementById("sel_" + idx);
+          if (sel) sel.onchange = () => updateStatus(o.orderRef, sel.value, o);
+        });
 
-      await updateStatusBackend(orderRef, status);
-      o.status = status;
-      renderOrders();
+        const optInNumbers = data.customers.filter(c => c.marketingOptIn === "Evet").map(c => c.phone).join(", ");
+        document.getElementById("tab-customers").innerHTML = `
+          <div style="background:var(--surface);border:1px solid var(--border);padding:12px;border-radius:12px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:12.5px;">Reklam izni olan <strong>${data.customers.filter(c => c.marketingOptIn === "Evet").length}</strong> numara hazır.</span>
+            <button class="btn btn-green" onclick="navigator.clipboard.writeText('${optInNumbers}');alert('Tüm numaralar kopyalandı!')">Numaraları Toplu Kopyala</button>
+          </div>
+          <table>
+            <thead><tr><th>Müşteri</th><th>Telefon</th><th>Sipariş</th><th>Harcama</th><th>İzin</th></tr></thead>
+            <tbody>
+              ${data.customers.map(c => `<tr>
+                <td><strong>${c.name || "-"}</strong><br><small style="color:var(--muted)">${c.lastOrder}</small></td>
+                <td>${c.phone}</td>
+                <td>${c.orderCount}</td>
+                <td>${c.totalSpent} TL</td>
+                <td>${c.marketingOptIn}</td>
+              </tr>`).join("")}
+            </tbody>
+          </table>`;
 
-      const trackLink = `${SITE_BASE_URL}/takip.html?ref=${encodeURIComponent(o.orderRef)}`;
-      let msg = "";
-
-      if (status === "Onaylandı") {
-        msg =
-          `Merhaba ${o.customerName}, *Linguine* siparişiniz (#${o.orderRef}) onaylandı ve taze makarnanız hazırlanmaya başlandı! 🍝\n` +
-          `Toplam Tutar: *${o.totalAmount} ₺*\n` +
-          `Afiyet olsun!`;
-      } else if (status === "Yolda") {
-        msg =
-          `Merhaba ${o.customerName}, *Linguine* siparişiniz (#${o.orderRef}) kuryemize teslim edildi ve yola çıktı! 🛵💨\n` +
-          `Kuryemizin konumunu haritadan canlı takip etmek için tıklayın:\n${trackLink}`;
+        document.getElementById("tab-products").innerHTML = `
+          <table>
+            <thead><tr><th>Ürün</th><th>Adet</th><th>Ciro</th></tr></thead>
+            <tbody>
+              ${data.topProducts.map(p => `<tr><td>${p.name}</td><td><strong>${p.qty}</strong></td><td>${p.revenue} TL</td></tr>`).join("")}
+            </tbody>
+          </table>`;
+      } catch (e) {
+        alert("Veri çekilemedi.");
       }
-
-      window.open(`https://wa.me/${o.customerPhone}?text=${encodeURIComponent(msg)}`, "_blank");
     }
 
-    function sendCourierLink(orderRef) {
-      const o = ordersData.find(x => x.orderRef === orderRef);
-      if (!o) return;
-      const courierLink = `${SITE_BASE_URL}/kurye.html?ref=${encodeURIComponent(o.orderRef)}`;
-      const custNav = (o.customerLat && o.customerLng)
-        ? `\nMüşteri Konumu: https://maps.google.com/?q=${o.customerLat},${o.customerLng}`
-        : "";
-      const msg =
-        `🛵 *TESLİMAT GÖREVİ (${o.orderRef})*\n` +
-        `Müşteri: ${o.customerName} (+${o.customerPhone})\n` +
-        `Adres: ${o.addressOrTable}${custNav}\n` +
-        `Tutar: ${o.totalAmount} ₺\n\n` +
-        `Canlı konum paylaşımını başlatmak için bu linki aç ve 'Konum Paylaşımını Başlat'a bas:\n${courierLink}`;
-
-      // Numara seçilmemiş WhatsApp paylaşım ekranı açar; kuryeyi seçip göndere basarsınız
-      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
-    }
-
-    function renderCrm() {
-      const tbody = document.getElementById("crmBody");
-      tbody.innerHTML = customersData.map(c => `
-        <tr>
-          <td><strong>${c.name}</strong></td>
-          <td>+${c.phone}</td>
-          <td>${c.orderCount}</td>
-          <td>${c.totalSpent} ₺</td>
-          <td>${c.lastOrderDate}</td>
-          <td>${c.marketingConsent}</td>
-          <td>
-            <a href="https://wa.me/${c.phone}?text=${encodeURIComponent('Merhaba ' + c.name + ', Linguine’den size özel haftalık taze makarna fırsatımız var! 🍝')}" target="_blank" style="color:#198754;font-weight:700;text-decoration:none;">WA Mesaj</a>
-          </td>
-        </tr>
-      `).join("");
-    }
-
-    function exportCrmCsv() {
-      const rows = [["Ad Soyad", "Telefon", "Siparis Sayisi", "Toplam Harcama", "Son Siparis", "Reklam Izni"]];
-      customersData.forEach(c => {
-        rows.push([c.name, "+" + c.phone, c.orderCount, c.totalSpent, c.lastOrderDate, c.marketingConsent]);
-      });
-      const csv = "\uFEFF" + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "linguine_musteri_reklam_listesi.csv";
-      a.click();
-    }
-
-    loadDashboard();
+    if (adminPin) loadData();
   </script>
 </body>
 </html>

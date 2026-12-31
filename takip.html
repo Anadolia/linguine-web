@@ -3,109 +3,105 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Linguine | Canlı Sipariş Takibi</title>
+  <title>Linguine • Canlı Sipariş Takibi</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #faf8f5; color: #1e1b18; display: flex; flex-direction: column; height: 100vh; }
-    header { background: #1e1b18; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
-    header h1 { font-size: 17px; color: #f5b971; }
-    #map { flex: 1; width: 100%; z-index: 1; }
-    .status-card {
-      background: #fff; padding: 16px; border-top: 1px solid #e5dfd7;
-      box-shadow: 0 -4px 16px rgba(0,0,0,0.08); z-index: 10;
-    }
-    .status-title { font-size: 16px; font-weight: 800; color: #c85a17; margin-bottom: 4px; }
-    .status-sub { font-size: 13px; color: #6e655f; }
+    body { margin: 0; font-family: -apple-system, sans-serif; background: #F6F2E9; color: #1E1D1B; display: flex; flex-direction: column; height: 100vh; }
+    .header { background: #6E1F1A; color: #F6F2E9; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; }
+    .header h1 { font-size: 16px; margin: 0; }
+    #map { flex: 1; width: 100%; }
+    .bottom-card { background: #FDFBF7; padding: 16px 18px; border-top: 1px solid #E5DEC9; }
+    .status-badge { display: inline-block; background: #1F7A4C; color: #fff; padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+    .info { font-size: 13px; color: #5C5751; }
   </style>
 </head>
 <body>
-  <header>
-    <h1>LINGUINE • Canlı Takip</h1>
-    <span id="refBadge" style="font-size:12px;color:#cfc7be;">#---</span>
-  </header>
+  <div class="header">
+    <h1>Linguine Canlı Takip</h1>
+    <span id="refText" style="font-size:13px;font-weight:700;"></span>
+  </div>
 
   <div id="map"></div>
 
-  <div class="status-card">
-    <div class="status-title" id="stTitle">Sipariş Durumu Kontrol Ediliyor...</div>
-    <div class="status-sub" id="stSub">Harita her 6 saniyede bir otomatik güncellenir.</div>
+  <div class="bottom-card">
+    <div class="status-badge" id="statusBadge">Yükleniyor...</div>
+    <div style="font-weight:700;font-size:15px;margin-bottom:4px;" id="custTitle">Siparişiniz hazırlanıyor</div>
+    <div class="info" id="updateInfo">Konum bilgisi bekleniyor...</div>
   </div>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    const API_URL = "https://script.google.com/macros/s/BURAYA_KENDI_SCRIPT_URL_GELECEK/exec";
-    const params = new URLSearchParams(window.location.search);
-    const orderRef = params.get("ref") || "";
-    document.getElementById("refBadge").textContent = orderRef ? `#${orderRef}` : "";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw_uIE1qD4_Ha0zqbQj5puIl9SFyOrKm0cMy9BTW935P0Ob_O8AoRnwDngjFvvHhONl/exec";
+    const ref = new URLSearchParams(window.location.search).get("ref") || "";
+    document.getElementById("refText").textContent = ref;
 
-    // Varsayılan başlangıç merkezi (Aydın merkez)
     const map = L.map("map").setView([37.8444, 27.8458], 14);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: "© OpenStreetMap"
+      attribution: "&copy; OpenStreetMap"
     }).addTo(map);
 
     const courierIcon = L.divIcon({
       html: '<div style="font-size:28px;line-height:1;">🛵</div>',
-      className: "", iconSize: [32, 32], iconAnchor: [16, 16]
+      className: "",
+      iconSize: [32, 32],
+      iconAnchor: [16, 16]
     });
+
     const homeIcon = L.divIcon({
-      html: '<div style="font-size:26px;line-height:1;">🏠</div>',
-      className: "", iconSize: [30, 30], iconAnchor: [15, 15]
+      html: '<div style="font-size:26px;line-height:1;">📍</div>',
+      className: "",
+      iconSize: [30, 30],
+      iconAnchor: [15, 30]
     });
 
     let courierMarker = null;
-    let homeMarker = null;
+    let destMarker = null;
     let firstFit = true;
 
-    async function pollTracking() {
-      if (!orderRef) {
-        document.getElementById("stTitle").textContent = "Geçersiz takip bağlantısı.";
-        return;
-      }
+    async function refreshTrack() {
+      if (!ref) return;
       try {
-        const res = await fetch(`${API_URL}?action=get_tracking&ref=${encodeURIComponent(orderRef)}`);
+        const res = await fetch(`${SCRIPT_URL}?action=track_info&ref=${encodeURIComponent(ref)}&t=${Date.now()}`);
         const data = await res.json();
+        if (!data || !data.ok) return;
 
-        if (!data.found) {
-          document.getElementById("stTitle").textContent = "Sipariş kaydı bulunamadı.";
-          return;
-        }
-
-        document.getElementById("stTitle").textContent = `Durum: ${data.status}`;
+        document.getElementById("statusBadge").textContent = data.status;
+        document.getElementById("custTitle").textContent = data.status === "Teslim Edildi"
+          ? "Siparişiniz teslim edildi. Afiyet olsun!"
+          : (data.status === "Yolda" ? "Kuryemiz siparişinizle yola çıktı!" : "Siparişiniz hazırlanıyor");
 
         if (data.status === "Teslim Edildi") {
-          document.getElementById("stSub").textContent = "Siparişiniz teslim edildi. Afiyet olsun! 🍝";
+          document.getElementById("updateInfo").textContent = "Güvenlik gereği canlı konum takibi sonlandırıldı.";
+          if (courierMarker) map.removeLayer(courierMarker);
           return;
         }
 
         const bounds = [];
-        if (data.customerLat && data.customerLng) {
-          const cPos = [parseFloat(data.customerLat), parseFloat(data.customerLng)];
-          if (!homeMarker) homeMarker = L.marker(cPos, { icon: homeIcon }).addTo(map).bindPopup("Teslimat Adresiniz");
-          bounds.push(cPos);
+        if (data.destLat && data.destLng) {
+          const dPos = [Number(data.destLat), Number(data.destLng)];
+          if (!destMarker) destMarker = L.marker(dPos, { icon: homeIcon }).addTo(map).bindPopup("Teslimat Adresi");
+          bounds.push(dPos);
         }
 
         if (data.courierLat && data.courierLng) {
-          const kPos = [parseFloat(data.courierLat), parseFloat(data.courierLng)];
-          if (!courierMarker) courierMarker = L.marker(kPos, { icon: courierIcon }).addTo(map).bindPopup("Linguine Kurye");
-          else courierMarker.setLatLng(kPos);
-          bounds.push(kPos);
-          document.getElementById("stSub").textContent = `Kuryemiz yolda! Son konum güncellemesi: ${data.updatedAt || "Az önce"}`;
+          const cPos = [Number(data.courierLat), Number(data.courierLng)];
+          if (!courierMarker) courierMarker = L.marker(cPos, { icon: courierIcon }).addTo(map).bindPopup("Linguine Kurye");
+          else courierMarker.setLatLng(cPos);
+          bounds.push(cPos);
+          document.getElementById("updateInfo").textContent = `Son konum güncellemesi: ${data.updatedAt}`;
         } else {
-          document.getElementById("stSub").textContent = "Siparişiniz hazırlanıyor veya kurye GPS paylaşımını başlatmak üzere.";
+          document.getElementById("updateInfo").textContent = "Kurye henüz yola çıkmadı, harita otomatik güncellenecek.";
         }
 
-        if (firstFit && bounds.length) {
-          if (bounds.length === 2) map.fitBounds(bounds, { padding: [50, 50] });
-          else map.setView(bounds[0], 15);
+        if (firstFit && bounds.length > 0) {
+          map.fitBounds(bounds, { padding: [50, 50], maxZoom: 16 });
           firstFit = false;
         }
       } catch (e) {}
     }
 
-    pollTracking();
-    setInterval(pollTracking, 6000);
+    refreshTrack();
+    setInterval(refreshTrack, 6000);
   </script>
 </body>
 </html>

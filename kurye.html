@@ -3,93 +3,82 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Linguine Kurye | Canlı Konum Paylaşımı</title>
+  <title>Linguine • Kurye Konum Paylaşımı</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #181614; color: #fff; display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
-    .box { background: #24211e; border: 1px solid #38332e; border-radius: 18px; padding: 24px; max-width: 420px; width: 100%; text-align: center; }
-    h1 { color: #f5b971; font-size: 20px; margin-bottom: 6px; }
-    .ref { font-size: 14px; color: #cfc7be; margin-bottom: 20px; }
-    .pulse {
-      width: 84px; height: 84px; border-radius: 50%; background: rgba(37,211,102,0.18);
-      display: flex; align-items: center; justify-content: center; margin: 0 auto 18px; font-size: 34px;
-    }
-    .btn {
-      width: 100%; padding: 15px; border-radius: 12px; border: none; font-size: 16px;
-      font-weight: 800; cursor: pointer; margin-top: 10px;
-    }
-    .btn-start { background: #25d366; color: #fff; }
-    .btn-stop { background: #dc3545; color: #fff; display: none; }
-    .info { margin-top: 16px; font-size: 13px; color: #bfb7ae; line-height: 1.5; }
+    body { font-family: -apple-system, sans-serif; background: #1E1D1B; color: #F6F2E9; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; text-align: center; }
+    .card { background: #2A2825; border-radius: 20px; padding: 24px; max-width: 400px; width: 100%; }
+    h1 { font-size: 20px; margin-bottom: 8px; }
+    .ref { background: #6E1F1A; padding: 6px 12px; border-radius: 8px; display: inline-block; font-weight: 800; margin-bottom: 16px; }
+    .btn { width: 100%; padding: 16px; border: none; border-radius: 14px; font-size: 16px; font-weight: 800; cursor: pointer; margin-top: 12px; }
+    .btn-start { background: #1F7A4C; color: #fff; }
+    .btn-stop { background: #D93025; color: #fff; display: none; }
+    .status { margin-top: 16px; font-size: 13px; color: #BDB7AE; line-height: 1.5; }
   </style>
 </head>
 <body>
-  <div class="box">
-    <h1>🛵 LINGUINE KURYE</h1>
-    <div class="ref" id="refLabel">Sipariş Yükleniyor...</div>
-    <div class="pulse" id="iconBox">📍</div>
-    <button class="btn btn-start" id="startBtn" onclick="startTracking()">Konum Paylaşımını Başlat</button>
-    <button class="btn btn-stop" id="stopBtn" onclick="stopTracking()">Teslim Edildi / Paylaşımı Durdur</button>
-    <div class="info" id="statusText">Teslimata başlarken yukarıdaki yeşil butona basın ve ekranı açık/arka planda tutun.</div>
+  <div class="card">
+    <h1>Linguine Kurye Paneli</h1>
+    <div class="ref" id="refBadge">Sipariş: -</div>
+    <p style="font-size:13.5px;color:#D5CFC7;">Müşterinin haritada sizi görebilmesi için teslimat boyunca bu ekranı açık tutun.</p>
+    <button class="btn btn-start" id="startBtn">Canlı Konum Paylaşımını Başlat</button>
+    <button class="btn btn-stop" id="stopBtn">Paylaşımı Durdur</button>
+    <div class="status" id="statusText">Hazır. Başlatmak için yukarıdaki butona dokunun.</div>
   </div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/BURAYA_KENDI_SCRIPT_URL_GELECEK/exec";
-    const params = new URLSearchParams(window.location.search);
-    const orderRef = params.get("ref") || "";
-    document.getElementById("refLabel").textContent = orderRef ? `Sipariş No: #${orderRef}` : "Geçersiz Sipariş Linki";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw_uIE1qD4_Ha0zqbQj5puIl9SFyOrKm0cMy9BTW935P0Ob_O8AoRnwDngjFvvHhONl/exec";
+    const ref = new URLSearchParams(window.location.search).get("ref") || "";
+    document.getElementById("refBadge").textContent = "Sipariş: " + (ref || "Bulunamadı");
 
     let watchId = null;
-    let lastSent = 0;
+    let lastPing = 0;
 
-    function startTracking() {
-      if (!orderRef) return alert("Sipariş numarası bulunamadı.");
-      if (!navigator.geolocation) return alert("Cihazınız konum paylaşımını desteklemiyor.");
+    async function sendCoords(lat, lng) {
+      const now = Date.now();
+      if (now - lastPing < 5000) return;
+      lastPing = now;
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "courier_ping", orderRef: ref, lat, lng })
+        });
+        const data = await res.json();
+        if (data && data.status === "Teslim Edildi") {
+          stopTracking("Sipariş teslim edildi olarak işaretlendi. Paylaşım otomatik kapatıldı.");
+        } else {
+          document.getElementById("statusText").textContent = `Konum aktif iletiliyor (${new Date().toLocaleTimeString("tr-TR")}) • Lat: ${lat.toFixed(4)}, Lng: ${lng.toFixed(4)}`;
+        }
+      } catch (e) {
+        document.getElementById("statusText").textContent = "Bağlantı zayıf, konum tekrar deneniyor...";
+      }
+    }
+
+    function stopTracking(msg) {
+      if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+      watchId = null;
+      document.getElementById("startBtn").style.display = "block";
+      document.getElementById("stopBtn").style.display = "none";
+      document.getElementById("statusText").textContent = msg || "Konum paylaşımı durduruldu.";
+    }
+
+    document.getElementById("startBtn").onclick = () => {
+      if (!ref) { alert("Geçersiz sipariş linki."); return; }
+      if (!navigator.geolocation) { alert("Cihazınızda GPS desteği yok."); return; }
 
       document.getElementById("startBtn").style.display = "none";
       document.getElementById("stopBtn").style.display = "block";
       document.getElementById("statusText").textContent = "GPS bağlantısı kuruluyor...";
 
       watchId = navigator.geolocation.watchPosition(
-        async pos => {
-          const now = Date.now();
-          if (now - lastSent < 5000) return; // 5 saniyede bir güncelle
-          lastSent = now;
-
-          const lat = pos.coords.latitude.toFixed(6);
-          const lng = pos.coords.longitude.toFixed(6);
-          document.getElementById("statusText").innerHTML =
-            `<strong style="color:#25d366;">● Canlı Konum Gönderiliyor</strong><br>Koordinat: ${lat}, ${lng}<br>Son Güncelleme: ${new Date().toLocaleTimeString("tr-TR")}`;
-
-          try {
-            await fetch(API_URL, {
-              method: "POST",
-              mode: "no-cors",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ action: "update_courier_loc", orderRef, lat, lng, active: true })
-            });
-          } catch (e) {}
-        },
-        err => {
-          document.getElementById("statusText").textContent = "Konum alınamadı! Lütfen telefonun GPS/Konum iznini açın.";
-        },
-        { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 }
+        (pos) => sendCoords(pos.coords.latitude, pos.coords.longitude),
+        () => { document.getElementById("statusText").textContent = "Lütfen telefonunuzdan konum (GPS) izni verin!"; },
+        { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 }
       );
-    }
+    };
 
-    async function stopTracking() {
-      if (watchId !== null) navigator.geolocation.clearWatch(watchId);
-      document.getElementById("stopBtn").style.display = "none";
-      document.getElementById("statusText").textContent = "✓ Teslimat tamamlandı, konum paylaşımı kapatıldı.";
-      try {
-        await fetch(API_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "update_status", orderRef, status: "Teslim Edildi" })
-        });
-      } catch (e) {}
-    }
+    document.getElementById("stopBtn").onclick = () => stopTracking();
   </script>
 </body>
 </html>
